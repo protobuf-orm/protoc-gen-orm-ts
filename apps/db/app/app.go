@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/ettle/strcase"
 	"github.com/protobuf-orm/protobuf-orm/graph"
 	"github.com/protobuf-orm/protobuf-orm/ormpb"
 	"github.com/protobuf-orm/protoc-gen-orm-ts/internal/build"
@@ -91,7 +90,7 @@ func (a *App) xDb(f *protogen.GeneratedFile, frame *build.Frame) error {
 
 func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityInfo) string {
 	sb := strings.Builder{}
-	sb.WriteString("&" + info.Def.Key().Name())
+	sb.WriteString("&" + build.PropName(info.Def.Key().Name()))
 
 	for k := range info.Def.Keys() {
 		if k == info.Def.Key() {
@@ -101,7 +100,7 @@ func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityIn
 		sb.WriteString(",")
 		switch k := k.(type) {
 		case graph.Field:
-			sb.WriteString("&" + k.Name())
+			sb.WriteString("&" + build.PropName(k.Name()))
 
 		case graph.Index:
 			names := []string{}
@@ -109,9 +108,9 @@ func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityIn
 				name := ""
 				switch p := p.(type) {
 				case graph.Field:
-					name = p.Name()
+					name = build.PropName(p.Name())
 				case graph.Edge:
-					name = p.Name() + "." + p.Target().Key().Name()
+					name = edgeKeyPath(p)
 				}
 				names = append(names, name)
 			}
@@ -121,7 +120,7 @@ func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityIn
 			sb.WriteString("]")
 
 		case graph.Edge:
-			sb.WriteString("&" + k.Name() + "." + k.Target().Key().Name())
+			sb.WriteString("&" + edgeKeyPath(k))
 
 		default:
 			panic(`unimplemented: key type not Field`)
@@ -132,6 +131,7 @@ func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityIn
 
 func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	x_key := info.Def.Key()
+	x_key_name := build.PropName(x_key.Name())
 	x_key_t := x_key.Type()
 	x_name := info.Def.Name()
 	x_schema := x_name + "Schema"
@@ -170,40 +170,41 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	f.P(`		const w = v as unknown as any`)
 	switch x_key_t {
 	case ormpb.Type_TYPE_UUID:
-		f.P(`		const k = uuid.u8_str(`, "v."+x_key.Name(), `)`)
+		f.P(`		const k = uuid.u8_str(`, "v."+x_key_name, `)`)
 		f.P(`		if(k === undefined) throw this._err("invalid key", Code.InvalidArgument)`)
 	default:
-		f.P(`		const k = `, "v."+x_key.Name())
+		f.P(`		const k = `, "v."+x_key_name)
 	}
-	f.P(`		`, "w."+x_key.Name(), ` = k`)
+	f.P(`		`, "w."+x_key_name, ` = k`)
 	for k := range info.Def.Keys() {
 		if k == x_key {
 			continue
 		}
 
-		name := strcase.ToCamel(k.Name())
+		name := build.PropName(k.Name())
 		switch k := k.(type) {
 		case graph.Field:
 			switch k.Type() {
 			case ormpb.Type_TYPE_UUID:
-				f.P(`		`, "w."+k.Name(), ` = uuid.u8_str(`, "v."+name, `)`)
+				f.P(`		`, "w."+name, ` = uuid.u8_str(`, "v."+name, `)`)
 			}
 
 		case graph.Index:
 			for p := range k.Props() {
-				name := strcase.ToCamel(p.Name())
+				name := build.PropName(p.Name())
 				switch p := p.(type) {
 				case graph.Field:
 					switch p.Type() {
 					case ormpb.Type_TYPE_UUID:
-						f.P(`		`, "w."+p.Name(), ` = uuid.u8_str(`, "v."+name, `)`)
+						f.P(`		`, "w."+name, ` = uuid.u8_str(`, "v."+name, `)`)
 					}
 
 				case graph.Edge:
 					k_target := p.Target().Key()
+					k_target_name := build.PropName(k_target.Name())
 					switch k_target.Type() {
 					case ormpb.Type_TYPE_UUID:
-						f.P(`		`, "w."+name+"."+k_target.Name(), ` = uuid.u8_str(`, "v."+name+"?."+k_target.Name(), `)`)
+						f.P(`		`, "w."+name+"."+k_target_name, ` = uuid.u8_str(`, "v."+name+"?."+k_target_name, `)`)
 					}
 				}
 			}
@@ -217,27 +218,30 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	//#region _hydrate
 	f.P(`	_hydrate(v: any): `, x_name, ` {`)
 	for k := range info.Def.Keys() {
+		name := build.PropName(k.Name())
 		switch k := k.(type) {
 		case graph.Field:
 			switch k.Type() {
 			case ormpb.Type_TYPE_UUID:
-				f.P(`		`, "v."+k.Name(), ` = uuid.str_u8(`, "v."+k.Name(), `)`)
+				f.P(`		`, "v."+name, ` = uuid.str_u8(`, "v."+name, `)`)
 			}
 
 		case graph.Index:
 			for p := range k.Props() {
+				name := build.PropName(p.Name())
 				switch p := p.(type) {
 				case graph.Field:
 					switch p.Type() {
 					case ormpb.Type_TYPE_UUID:
-						f.P(`		`, "v."+p.Name(), ` = uuid.str_u8(`, "v."+p.Name(), `)`)
+						f.P(`		`, "v."+name, ` = uuid.str_u8(`, "v."+name, `)`)
 					}
 
 				case graph.Edge:
 					y_key := p.Target().Key()
+					y_name := build.PropName(y_key.Name())
 					switch y_key.Type() {
 					case ormpb.Type_TYPE_UUID:
-						f.P(`		`, "v."+p.Name()+"."+y_key.Name(), ` = uuid.str_u8(`, "v."+p.Name()+"?."+y_key.Name(), `)`)
+						f.P(`		`, "v."+name+"."+y_name, ` = uuid.str_u8(`, "v."+name+"?."+y_name, `)`)
 					}
 				}
 			}
@@ -251,8 +255,8 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	//#region versioned
 	if ver := info.Def.GetVersionField(); ver != nil {
 		v_name := ver.Name()
-		va := "a." + strcase.ToCamel(v_name)
-		vb := "b." + strcase.ToCamel(v_name)
+		va := "a." + build.PropName(v_name)
+		vb := "b." + build.PropName(v_name)
 		f.P(`	_versioned(): boolean {`)
 		f.P(`		return true`)
 		f.P(`	}`)
@@ -275,7 +279,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	f.P(`		const { key } = req.ref;`)
 	f.P(`		switch(key.case) {`)
 	{
-		f.P(`			case "`, x_key.Name(), `": {`)
+		f.P(`			case "`, x_key_name, `": {`)
 		f.P(`				const k = `, _keyer(`key.value`), `;`)
 		f.P(`				if(k === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));`)
 		f.P(`				return this._query(t => t.get(k));`)
@@ -287,7 +291,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 			continue
 		}
 
-		name := strcase.ToCamel(k.Name())
+		name := build.PropName(k.Name())
 		f.P(`			case "`, name, `": {`)
 		switch k := k.(type) {
 		case graph.Field:
@@ -298,10 +302,10 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 		case graph.Index:
 			f.P(`				const v = key.value;`)
 			for p := range k.Props() {
-				name := strcase.ToCamel(p.Name())
+				name := build.PropName(p.Name())
 				switch p := p.(type) {
 				case graph.Edge:
-					f.P(`				if(v.`, name+"?.key?.case", ` !== "`, p.Target().Key().Name(), `"){`)
+					f.P(`				if(v.`, name+"?.key?.case", ` !== "`, build.PropName(p.Target().Key().Name()), `"){`)
 					f.P(`					return Promise.reject(this._err("composite query with non-keyed field not supported", Code.Unimplemented))`)
 					f.P(`				}`)
 				}
@@ -309,13 +313,13 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 
 			f.P(`				const q = {`)
 			for p := range k.Props() {
-				name := strcase.ToCamel(p.Name())
+				name := build.PropName(p.Name())
 				switch p := p.(type) {
 				case graph.Field:
 					f.P(`					'`, name, `': `, "v."+name, `,`)
 				case graph.Edge:
 					y_key := p.Target().Key()
-					y_path := name + "." + p.Target().Key().Name()
+					y_path := edgeKeyPath(p)
 					y_v := "v." + name + "?.key?.value"
 					switch y_key.Type() {
 					case ormpb.Type_TYPE_UUID:
@@ -350,4 +354,10 @@ func keyer(t ormpb.Type, v string) string {
 	}
 
 	return v
+}
+
+// edgeKeyPath is the path, from the entity that has the edge, to the key of
+// the entity it names.
+func edgeKeyPath(e graph.Edge) string {
+	return build.PropName(e.Name()) + "." + build.PropName(e.Target().Key().Name())
 }

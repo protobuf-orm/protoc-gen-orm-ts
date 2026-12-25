@@ -3,21 +3,110 @@
 import type { Client as C } from "@connectrpc/connect";
 import type { QueryDescOf } from "@protobuf-orm/runtime";
 
+import { OrgService } from "./account_svc.g_pb.ts";
+import { PageService } from "./account_svc.g_pb.ts";
+import { AccountService } from "./account_svc.g_pb.ts";
 import { TenantService } from "./tenant_svc.g_pb.ts";
 import { UserService } from "./user_svc.g_pb.ts";
 
+export type OrgServiceClient = C<typeof OrgService>
+export type PageServiceClient = C<typeof PageService>
+export type AccountServiceClient = C<typeof AccountService>
 export type TenantServiceClient = C<typeof TenantService>
 export type UserServiceClient = C<typeof UserService>
 
 export interface ServiceClient {
+	readonly org: OrgServiceClient;
+	readonly page: PageServiceClient;
+	readonly account: AccountServiceClient;
 	readonly tenant: TenantServiceClient;
 	readonly user: UserServiceClient;
 }
 
+export const org= OrgService.method;
+export const page= PageService.method;
+export const account= AccountService.method;
 export const tenant= TenantService.method;
 export const user= UserService.method;
 
 export const queries = {
+	["apptest.OrgService"]: {
+		pick: v => ({key:{case: "orgId", value: v.orgId}}),
+		refs: v => [
+			{key:{case: "orgId", value: v.orgId}},
+		],
+		rpc: {
+			add: {
+				desc: org.add,
+				extract: v => v
+			},
+			get: {
+				desc: org.get,
+				extract: v => v
+			},
+			patch: {
+				desc: org.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: org.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof OrgService>,
+	["apptest.PageService"]: {
+		pick: v => ({key:{case: "pageSlug", value: v.pageSlug}}),
+		refs: v => [
+			{key:{case: "pageSlug", value: v.pageSlug}},
+		],
+		rpc: {
+			add: {
+				desc: page.add,
+				extract: v => v
+			},
+			get: {
+				desc: page.get,
+				extract: v => v
+			},
+			erase: {
+				desc: page.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof PageService>,
+	["apptest.AccountService"]: {
+		pick: v => ({key:{case: "accountId", value: v.accountId}}),
+		refs: v => [
+			{key:{case: "accountId", value: v.accountId}},
+			{key:{case: "emailAddress", value: v.emailAddress}},
+			{key:{case: "externalId", value: v.externalId}},
+			{key:{
+				case: "byName",
+				value: {
+					displayName: v.displayName,
+					homeOrg: v.homeOrg && {key:{case: "orgId", value: v.homeOrg.orgId}},
+				}
+			}},
+		],
+		rpc: {
+			add: {
+				desc: account.add,
+				extract: v => v
+			},
+			get: {
+				desc: account.get,
+				extract: v => v
+			},
+			patch: {
+				desc: account.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: account.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof AccountService>,
 	["apptest.TenantService"]: {
 		pick: v => ({key:{case: "id", value: v.id}}),
 		refs: v => [

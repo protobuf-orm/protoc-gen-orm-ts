@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/ettle/strcase"
 	"github.com/protobuf-orm/protobuf-orm/graph"
 	"github.com/protobuf-orm/protoc-gen-orm-ts/internal/build"
 	"google.golang.org/protobuf/compiler/protogen"
@@ -61,30 +60,30 @@ func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) e
 		name, _ := strings.CutSuffix(string(svc_name), "Service")
 		gf.P(`	["`, string(info.Def.Desc.ParentFile().Package())+"."+string(svc_name), `"]: {`)
 		key := info.Entity.Def.Key()
-		gf.P(`		pick: v => ({key:{`, genPick(key.Name(), key.Descriptor().JSONName()), `}}),`)
+		gf.P(`		pick: v => ({key:{`, genPick(build.PropName(key.Name())), `}}),`)
 		gf.P(`		refs: v => [`)
 		for k := range info.Entity.Def.Keys() {
-			k_name := strcase.ToCamel(k.Name())
+			k_name := build.PropName(k.Name())
 			switch k := k.(type) {
 			case graph.Field:
-				gf.P(`			{key:{`, genPick(k_name, k.Descriptor().JSONName()), `}},`)
+				gf.P(`			{key:{`, genPick(k_name), `}},`)
 			case graph.Index:
 				gf.P(`			{key:{`)
 				gf.P(`				case: "`, k_name, `",`)
 				gf.P(`				value: {`)
 				for p := range k.Props() {
-					// proto-es emits TS message fields in lowerCamel (JSON name),
-					// e.g. `device_id` -> `deviceId`. Use JSONName() so the ref
+					// proto-es emits TS message fields in lowerCamel,
+					// e.g. `device_id` -> `deviceId`. Use PropName so the ref
 					// value matches the generated message type (not the snake_case
 					// proto field name).
-					jsonName := p.Descriptor().JSONName()
-					v_path := "v." + jsonName
+					name := build.PropName(p.Name())
+					v_path := "v." + name
 					switch p := p.(type) {
 					case graph.Field:
-						gf.P(`					`, jsonName, `: `, v_path, `,`)
+						gf.P(`					`, name, `: `, v_path, `,`)
 					case graph.Edge:
 						targetKey := p.Target().Key()
-						gf.P(`					`, jsonName, `: `, v_path, ` && {key:{`, genPickWithIdent(targetKey.Name(), targetKey.Descriptor().JSONName(), v_path), `}},`)
+						gf.P(`					`, name, `: `, v_path, ` && {key:{`, genPickWithIdent(build.PropName(targetKey.Name()), v_path), `}},`)
 					}
 				}
 				gf.P(`				}`)
@@ -114,14 +113,15 @@ func camel(v string) string {
 	return strings.ToLower(v[:1]) + v[1:]
 }
 
-func genPick(label string, prop string) string {
-	return genPickWithIdent(label, prop, "v")
+func genPick(name string) string {
+	return genPickWithIdent(name, "v")
 }
 
-// label is the discriminated-union "case" string and is emitted verbatim.
-// prop is the TS property name (lowerCamel, i.e. proto JSON name) accessed on v.
-func genPickWithIdent(label string, prop string, v string) string {
-	return fmt.Sprintf("case: %q, value: %s.%s", label, v, prop)
+// name is the TS property name (lowerCamel, see build.PropName) accessed on v.
+// It is also the discriminated-union "case" string, since protobuf-es names a
+// member of a oneof as it does a property.
+func genPickWithIdent(name string, v string) string {
+	return fmt.Sprintf("case: %q, value: %s.%s", name, v, name)
 }
 
 func genExtractor(entity *build.EntityInfo, m *protogen.Method) string {
@@ -135,7 +135,7 @@ func genExtractor(entity *build.EntityInfo, m *protogen.Method) string {
 			continue
 		}
 
-		return "v." + field.JSONName()
+		return "v." + build.PropName(string(field.Name()))
 	}
 	return "undefined"
 }
