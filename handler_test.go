@@ -268,3 +268,76 @@ func TestNamesThatComeToOneAreRefused(t *testing.T) {
 		}
 	})
 }
+
+// What a package is given does not depend on what else is in the run: buf runs
+// the plugin once for each directory, or once for them all, as it is told.
+func TestEachPackageIsWrittenAsThoughAlone(t *testing.T) {
+	a := file("a/user.proto", "a", entity("User", key("id", 1), field("only_in_a", 2, nil)))
+	b := file("b/user.proto", "b", entity("User", key("slug", 1), field("only_in_b", 2, nil)))
+
+	want := generates(t, a, contract(a))
+	for path, v := range generates(t, b, contract(b)) {
+		want[path] = v
+	}
+	if len(want) != 6 {
+		t.Fatalf("the packages have %d files alone, want 6", len(want))
+	}
+
+	// The schemas first and the contracts after, so that nothing can be had by
+	// taking a file for a package.
+	got := generates(t, a, b, contract(a), contract(b))
+	for path := range want {
+		if got[path] != want[path] {
+			t.Errorf("%s is not as it is alone:\n%s", path, got[path])
+		}
+	}
+	if len(got) != len(want) {
+		t.Errorf("%d files were written, want %d", len(got), len(want))
+	}
+}
+
+// What protobuf-es writes is beside the `.proto`, and what this plugin writes
+// is where the package is named, so one is imported from wherever the other is.
+func TestAnImportIsFromWhereTheFileIs(t *testing.T) {
+	for _, c := range []struct{ pkg, path, dir, from string }{
+		{"t", "t/a.proto", "t/", "./"},
+		{"acme.v1", "acme/v1/a.proto", "acme/v1/", "./"},
+		{"acme.v1", "t/a.proto", "acme/v1/", "../../t/"},
+		{"acme.v1", "acme/a.proto", "acme/v1/", "../"},
+		{"acme", "acme/v1/a.proto", "acme/", "./v1/"},
+		{"acme", "a.proto", "acme/", "../"},
+		{"", "a.proto", "", "./"},
+		{"", "t/a.proto", "", "./t/"},
+	} {
+		t.Run(c.pkg+" in "+c.path, func(t *testing.T) {
+			f := file(c.path, c.pkg, entity("Account", key("id", 1)))
+			svc := contract(f)
+			if c.pkg == "" {
+				// A name of no package has no dot to begin with.
+				f.Package, svc.Package = nil, nil
+				for _, m := range svc.GetMessageType() {
+					for _, p := range m.GetField() {
+						if p.TypeName != nil {
+							p.TypeName = proto.String(strings.TrimPrefix(p.GetTypeName(), "."))
+						}
+					}
+				}
+				for _, m := range svc.GetService()[0].GetMethod() {
+					m.InputType = proto.String(strings.TrimPrefix(m.GetInputType(), "."))
+					m.OutputType = proto.String(strings.TrimPrefix(m.GetOutputType(), "."))
+				}
+			}
+
+			out := generates(t, f, svc)
+			contains(t, c.dir+"account.db.g.ts", out[c.dir+"account.db.g.ts"],
+				`import { type Account, AccountSchema } from "`+c.from+`a_pb.ts"`,
+				`import type { AccountGetRequestSchema } from "`+c.from+`a_svc.g_pb.ts"`,
+				`import type { AccountServiceClient } from "./client.g"`,
+			)
+			contains(t, c.dir+"client.g.ts", out[c.dir+"client.g.ts"],
+				`import { AccountService } from "`+c.from+`a_svc.g_pb.ts";`,
+				`["`+strings.TrimPrefix(c.pkg+".AccountService", ".")+`"]: {`,
+			)
+		})
+	}
+}

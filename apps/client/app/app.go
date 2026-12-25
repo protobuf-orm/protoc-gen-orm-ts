@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"fmt"
-	"path/filepath"
 	"strings"
 
 	"github.com/protobuf-orm/protobuf-orm/graph"
@@ -31,9 +30,8 @@ func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) e
 	gf.P(``)
 
 	for _, info := range frame.Services {
-		filename := filepath.Base(info.Path)
 		svc_name := info.Def.Desc.Name()
-		gf.P(`import { `, svc_name, ` } from "./`, filename, `";`)
+		gf.P(`import { `, svc_name, ` } from "`, frame.Import(info.Path), `";`)
 	}
 	gf.P(``)
 	for _, info := range frame.Services {
@@ -61,7 +59,7 @@ func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) e
 		}
 
 		svc_name := info.Def.Desc.Name()
-		gf.P(`	["`, string(info.Def.Desc.ParentFile().Package())+"."+string(svc_name), `"]: {`)
+		gf.P(`	["`, string(info.Def.Desc.FullName()), `"]: {`)
 		key := info.Entity.Def.Key()
 		gf.P(`		pick: v => ({key:{`, genPick(build.PropName(key.Name())), `}}),`)
 		gf.P(`		refs: v => [`)

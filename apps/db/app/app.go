@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"fmt"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -48,7 +47,7 @@ func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) e
 		}
 
 		gf := a.NewGeneratedFile(p, frame, info.Name()+".db.g.ts")
-		if err := a.xDefDb(gf, info); err != nil {
+		if err := a.xDefDb(gf, frame, info); err != nil {
 			return err
 		}
 	}
@@ -197,7 +196,7 @@ func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityIn
 	return sb.String(), nil
 }
 
-func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
+func (a *App) xDefDb(f *protogen.GeneratedFile, frame *build.Frame, info *build.EntityInfo) error {
 	x_key := info.Def.Key()
 	x_key_name := build.PropName(x_key.Name())
 	x_key_t := x_key.Type()
@@ -221,8 +220,8 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	f.P(``)
 
 	f.P(`import type { `, x_name+`ServiceClient`, ` } from "./client.g"`)
-	f.P(`import { type `, importOf(build.TypeName(x_name), x_type), `, `, x_name+`Schema`, ` } from "./`, filepath.Base(info.Path), `"`)
-	f.P(`import type { `, x_name+`GetRequestSchema } from "./`, filepath.Base(info.Service.Path), `"`)
+	f.P(`import { type `, importOf(build.TypeName(x_name), x_type), `, `, x_name+`Schema`, ` } from "`, frame.Import(info.Path), `"`)
+	f.P(`import type { `, x_name+`GetRequestSchema } from "`, frame.Import(info.Service.Path), `"`)
 	f.P(``)
 
 	f.P(`type Desc = typeof `, x_schema)

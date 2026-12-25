@@ -1,0 +1,45 @@
+edition = "2023";
+
+package shared.b;
+
+import "orm.proto";
+import "shared/a.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "github.com/protobuf-orm/protoc-gen-orm-ts/internal/shared/b";
+
+// Named as an entity of the other package is, and refers to it.
+message User {
+  bytes id = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+    default: ""
+  }];
+  shared.a.User origin = 2 [(orm.edge) = {}];
+  string only_in_b = 3 [(orm.field) = {default: ""}];
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      erase: {}
+    }
+    indexes: [
+      {
+        name: "by_origin"
+        refs: [
+          {
+            name: "only_in_b"
+            number: 3
+          },
+          {
+            name: "origin"
+            number: 2
+          }
+        ]
+        unique: true
+      }
+    ]
+  };
+}
