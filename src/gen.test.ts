@@ -1,4 +1,5 @@
 import { create } from "@bufbuild/protobuf";
+import { timestampNow } from "@bufbuild/protobuf/wkt";
 import { describe, expect, test } from "vitest";
 import "fake-indexeddb/auto";
 import Dexie from "dexie";
@@ -11,8 +12,12 @@ import {
 	PageSchema,
 } from "@/gen/apptest/account_pb";
 import { queries } from "@/gen/apptest/client.g";
+import * as NoteDb from "@/gen/apptest/note.db.g";
+import { NoteSchema } from "@/gen/apptest/note_pb";
 import * as OrgDb from "@/gen/apptest/org.db.g";
 import * as PageDb from "@/gen/apptest/page.db.g";
+import * as UserDb from "@/gen/apptest/user.db.g";
+import { UserSchema } from "@/gen/apptest/user_pb";
 import { uuid } from ".";
 
 // biome-ignore lint/style/noNonNullAssertion: every caller gives a UUID.
@@ -111,5 +116,29 @@ describe("an edge that is not set", () => {
 		await svc._insert(v);
 		const other = { accountId: U3, emailAddress: "other", externalId: U4 };
 		await svc._insert(create(AccountSchema, { ...v, ...other }));
+	});
+});
+
+describe("a unique index of more than one property", () => {
+	test("is unique", async () => {
+		const svc = open(UserDb);
+		const user = (id: Uint8Array, alias: string, tenant: Uint8Array) =>
+			create(UserSchema, { id, alias, tenant: { id: tenant } });
+		await svc._insert(user(U1, "hal", U3));
+		await svc._insert(user(U2, "hal", U4));
+		await svc._insert(user(U3, "dave", U3));
+		await expect(svc._insert(user(U4, "hal", U3))).rejects.toMatchObject(
+			ConstraintError,
+		);
+	});
+	test("lets go of what it does not cover, a row that is erased", async () => {
+		const svc = open(NoteDb);
+		const v = { id: U1, alias: "a", serial: "1", dateErased: timestampNow() };
+		await svc._insert(create(NoteSchema, v));
+		// Its alias is free, for being erased; its serial is not.
+		await svc._insert(create(NoteSchema, { id: U2, alias: "a", serial: "2" }));
+		await expect(
+			svc._insert(create(NoteSchema, { id: U3, alias: "b", serial: "1" })),
+		).rejects.toMatchObject(ConstraintError);
 	});
 });

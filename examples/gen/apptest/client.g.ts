@@ -6,12 +6,14 @@ import type { QueryDescOf } from "@protobuf-orm/runtime";
 import { OrgService } from "./account_svc.g_pb.ts";
 import { PageService } from "./account_svc.g_pb.ts";
 import { AccountService } from "./account_svc.g_pb.ts";
+import { NoteService } from "./note_svc.g_pb.ts";
 import { TenantService } from "./tenant_svc.g_pb.ts";
 import { UserService } from "./user_svc.g_pb.ts";
 
 export type OrgServiceClient = C<typeof OrgService>
 export type PageServiceClient = C<typeof PageService>
 export type AccountServiceClient = C<typeof AccountService>
+export type NoteServiceClient = C<typeof NoteService>
 export type TenantServiceClient = C<typeof TenantService>
 export type UserServiceClient = C<typeof UserService>
 
@@ -19,6 +21,7 @@ export interface ServiceClient {
 	readonly org: OrgServiceClient;
 	readonly page: PageServiceClient;
 	readonly account: AccountServiceClient;
+	readonly note: NoteServiceClient;
 	readonly tenant: TenantServiceClient;
 	readonly user: UserServiceClient;
 }
@@ -26,6 +29,7 @@ export interface ServiceClient {
 export const org= OrgService.method;
 export const page= PageService.method;
 export const account= AccountService.method;
+export const note= NoteService.method;
 export const tenant= TenantService.method;
 export const user= UserService.method;
 
@@ -107,6 +111,44 @@ export const queries = {
 			},
 		}
 	} satisfies QueryDescOf<typeof AccountService>,
+	["apptest.NoteService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+			{key:{
+				case: "byAlias",
+				value: {
+					alias: v.alias,
+					shelf: v.shelf,
+				}
+			}},
+			{key:{
+				case: "bySerial",
+				value: {
+					serial: v.serial,
+					shelf: v.shelf,
+				}
+			}},
+		],
+		rpc: {
+			add: {
+				desc: note.add,
+				extract: v => v
+			},
+			get: {
+				desc: note.get,
+				extract: v => v
+			},
+			patch: {
+				desc: note.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: note.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof NoteService>,
 	["apptest.TenantService"]: {
 		pick: v => ({key:{case: "id", value: v.id}}),
 		refs: v => [

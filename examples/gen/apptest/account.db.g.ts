@@ -13,7 +13,7 @@ type Desc = typeof AccountSchema
 export type Db = DbOf<Desc>
 
 export const TableName = "apptest.Account";
-export const Schema = "&accountId,&emailAddress,&externalId,[displayName+homeOrg.orgId]" as const;
+export const Schema = "&accountId,&emailAddress,&externalId,&[displayName+homeOrg.orgId]" as const;
 
 export class TableService extends TableBase<Desc> implements Partial<AccountServiceClient> {
 	constructor(db: Db) {

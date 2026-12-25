@@ -115,6 +115,13 @@ func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityIn
 				names = append(names, name)
 			}
 
+			// An index of Dexie covers every row there is, so one that is to let
+			// go of the erased ones cannot be unique in it: the name of a row that
+			// is gone would never be free again. It is declared to be looked up
+			// by, and its uniqueness is the server's to keep.
+			if !k.ExcludesErased() {
+				sb.WriteString("&")
+			}
 			sb.WriteString("[")
 			sb.WriteString(strings.Join(names, "+"))
 			sb.WriteString("]")
