@@ -261,6 +261,12 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 		if k == x_key {
 			continue
 		}
+		if _, ok := k.(graph.Edge); ok {
+			// The reference has a member for each field and each index that is
+			// a key, and none for an edge, so there is no case to answer: a
+			// row is looked up by one through an index the edge is a part of.
+			continue
+		}
 
 		name := build.PropName(k.Name())
 		f.P(`			case "`, name, `": {`)
