@@ -1,0 +1,46 @@
+edition = "2023";
+
+package names;
+
+import "orm.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "github.com/protobuf-orm/protoc-gen-orm-ts/internal/names";
+
+// Entities whose names mean something else where the plugin writes them.
+
+// A word of the language, as the constant `client.g.ts` has for the service.
+message Class {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Default {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Delete {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Function {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Await {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Arguments {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Undefined {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+
+// Another constant of `client.g.ts`.
+message Queries {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}

@@ -37,3 +37,29 @@ func PropName(name string) string {
 	}
 	return v
 }
+
+// reserved are the names a constant of a module cannot have: the words of the
+// language, with the ones it has in strict mode, which a module is in, and the
+// two globals TypeScript does not let a declaration hide.
+var reserved = map[string]bool{}
+
+func init() {
+	for _, v := range strings.Fields(`
+		break case catch class const continue debugger default delete do else
+		enum export extends false finally for function if import in instanceof
+		new null return super switch this throw true try typeof var void while
+		with
+
+		implements interface let package private protected public static yield
+		await arguments eval
+
+		undefined globalThis
+	`) {
+		reserved[v] = true
+	}
+}
+
+// IsReserved reports whether `name` is one a constant cannot be given.
+func IsReserved(name string) bool {
+	return reserved[name]
+}

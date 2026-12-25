@@ -20,6 +20,7 @@ func New(output string) (*App, error) {
 }
 
 func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) error {
+	consts := constNames(frame.Services)
 	gf := a.NewGeneratedFile(p, frame, "client.g.ts")
 	gf.P(`import type { Client as C } from "@connectrpc/connect";`)
 	gf.P(`import type { QueryDescOf } from "@protobuf-orm/runtime";`)
@@ -46,8 +47,7 @@ func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) e
 	gf.P(``)
 	for _, info := range frame.Services {
 		svc_name := info.Def.Desc.Name()
-		name, _ := strings.CutSuffix(string(svc_name), "Service")
-		gf.P(`export const `, camel(name), `= `, svc_name, `.method;`)
+		gf.P(`export const `, consts[info], `= `, svc_name, `.method;`)
 	}
 	gf.P(``)
 	gf.P(`export const queries = {`)
@@ -57,7 +57,6 @@ func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) e
 		}
 
 		svc_name := info.Def.Desc.Name()
-		name, _ := strings.CutSuffix(string(svc_name), "Service")
 		gf.P(`	["`, string(info.Def.Desc.ParentFile().Package())+"."+string(svc_name), `"]: {`)
 		key := info.Entity.Def.Key()
 		gf.P(`		pick: v => ({key:{`, genPick(build.PropName(key.Name())), `}}),`)
@@ -95,7 +94,7 @@ func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) e
 		for _, method := range info.Def.Methods {
 			method_name := string(method.Desc.Name())
 			gf.P(`			`, camel(method_name), `: {`)
-			gf.P(`				desc: `, camel(name)+"."+camel(method_name), `,`)
+			gf.P(`				desc: `, consts[info]+"."+camel(method_name), `,`)
 			gf.P(`				extract: v => `, genExtractor(info.Entity, method))
 			gf.P(`			},`)
 		}
@@ -105,6 +104,33 @@ func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) e
 	gf.P(`}`)
 	gf.P(``)
 	return nil
+}
+
+// constNames are the names of the constants `client.g.ts` has for the methods
+// of each service.
+//
+// A service is called as it is named, less its suffix and in lowerCamel, and
+// that may be a name the file cannot give it: a word of the language (`class`),
+// or one the file has already, which is `queries` and the services it imports.
+// It has a `$` after it then, which is what protobuf-es does with a name that
+// is taken, and which no name of a `.proto` can have. A caller finds it by the
+// name it knows, and the file is not refused for an entity that is named well.
+func constNames(services []*build.ServiceInfo) map[*build.ServiceInfo]string {
+	taken := map[string]bool{"queries": true}
+	for _, info := range services {
+		taken[string(info.Def.Desc.Name())] = true
+	}
+
+	names := map[*build.ServiceInfo]string{}
+	for _, info := range services {
+		name, _ := strings.CutSuffix(string(info.Def.Desc.Name()), "Service")
+		name = camel(name)
+		if build.IsReserved(name) || taken[name] {
+			name += "$"
+		}
+		names[info] = name
+	}
+	return names
 }
 
 // Very naive implementation.
