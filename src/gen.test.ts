@@ -12,6 +12,8 @@ import {
 	PageSchema,
 } from "@/gen/apptest/account_pb";
 import { queries } from "@/gen/apptest/client.g";
+import * as DeviceDb from "@/gen/apptest/device.db.g";
+import { DeviceSchema } from "@/gen/apptest/device_pb";
 import * as NoteDb from "@/gen/apptest/note.db.g";
 import { NoteSchema } from "@/gen/apptest/note_pb";
 import * as OrgDb from "@/gen/apptest/org.db.g";
@@ -140,5 +142,41 @@ describe("a unique index of more than one property", () => {
 		await expect(
 			svc._insert(create(NoteSchema, { id: U3, alias: "b", serial: "1" })),
 		).rejects.toMatchObject(ConstraintError);
+	});
+});
+
+describe("a uuid in more than one key", () => {
+	const v = create(DeviceSchema, {
+		id: U1,
+		tenant: { id: U2 },
+		token: U3,
+		alias: "hal",
+		name: "HAL",
+	});
+
+	test("is converted once", async () => {
+		const svc = open(DeviceDb);
+		await svc._insert(v);
+		expect(await svc._table.toArray()).toMatchObject([
+			{
+				id: uuid.u8_str(U1),
+				tenant: { id: uuid.u8_str(U2) },
+				token: uuid.u8_str(U3),
+			},
+		]);
+	});
+	test("get by every reference the client makes", async () => {
+		const svc = open(DeviceDb);
+		await svc._insert(v);
+		const refs = queries["apptest.DeviceService"].refs(v);
+		expect(refs.map((r) => r?.key?.case)).toEqual([
+			"id",
+			"token",
+			"byAlias",
+			"byName",
+		]);
+		for (const ref of refs) {
+			expect(await svc.get({ ref }), ref?.key?.case).toEqual(v);
+		}
 	});
 });

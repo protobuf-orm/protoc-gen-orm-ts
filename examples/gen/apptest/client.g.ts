@@ -6,31 +6,35 @@ import type { QueryDescOf } from "@protobuf-orm/runtime";
 import { OrgService } from "./account_svc.g_pb.ts";
 import { PageService } from "./account_svc.g_pb.ts";
 import { AccountService } from "./account_svc.g_pb.ts";
-import { NoteService } from "./note_svc.g_pb.ts";
 import { TenantService } from "./tenant_svc.g_pb.ts";
+import { DeviceService } from "./device_svc.g_pb.ts";
+import { NoteService } from "./note_svc.g_pb.ts";
 import { UserService } from "./user_svc.g_pb.ts";
 
 export type OrgServiceClient = C<typeof OrgService>
 export type PageServiceClient = C<typeof PageService>
 export type AccountServiceClient = C<typeof AccountService>
-export type NoteServiceClient = C<typeof NoteService>
 export type TenantServiceClient = C<typeof TenantService>
+export type DeviceServiceClient = C<typeof DeviceService>
+export type NoteServiceClient = C<typeof NoteService>
 export type UserServiceClient = C<typeof UserService>
 
 export interface ServiceClient {
 	readonly org: OrgServiceClient;
 	readonly page: PageServiceClient;
 	readonly account: AccountServiceClient;
-	readonly note: NoteServiceClient;
 	readonly tenant: TenantServiceClient;
+	readonly device: DeviceServiceClient;
+	readonly note: NoteServiceClient;
 	readonly user: UserServiceClient;
 }
 
 export const org= OrgService.method;
 export const page= PageService.method;
 export const account= AccountService.method;
-export const note= NoteService.method;
 export const tenant= TenantService.method;
+export const device= DeviceService.method;
+export const note= NoteService.method;
 export const user= UserService.method;
 
 export const queries = {
@@ -111,6 +115,71 @@ export const queries = {
 			},
 		}
 	} satisfies QueryDescOf<typeof AccountService>,
+	["apptest.TenantService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: tenant.add,
+				extract: v => v
+			},
+			get: {
+				desc: tenant.get,
+				extract: v => v
+			},
+			patch: {
+				desc: tenant.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: tenant.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof TenantService>,
+	["apptest.DeviceService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+			{key:{case: "token", value: v.token}},
+			{key:{
+				case: "byAlias",
+				value: {
+					alias: v.alias,
+					id: v.id,
+					tenant: v.tenant && {key:{case: "id", value: v.tenant.id}},
+				}
+			}},
+			{key:{
+				case: "byName",
+				value: {
+					name: v.name,
+					token: v.token,
+					tenant: v.tenant && {key:{case: "id", value: v.tenant.id}},
+				}
+			}},
+		],
+		rpc: {
+			add: {
+				desc: device.add,
+				extract: v => v
+			},
+			get: {
+				desc: device.get,
+				extract: v => v
+			},
+			patch: {
+				desc: device.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: device.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof DeviceService>,
 	["apptest.NoteService"]: {
 		pick: v => ({key:{case: "id", value: v.id}}),
 		refs: v => [
@@ -149,30 +218,6 @@ export const queries = {
 			},
 		}
 	} satisfies QueryDescOf<typeof NoteService>,
-	["apptest.TenantService"]: {
-		pick: v => ({key:{case: "id", value: v.id}}),
-		refs: v => [
-			{key:{case: "id", value: v.id}},
-		],
-		rpc: {
-			add: {
-				desc: tenant.add,
-				extract: v => v
-			},
-			get: {
-				desc: tenant.get,
-				extract: v => v
-			},
-			patch: {
-				desc: tenant.patch,
-				extract: v => v
-			},
-			erase: {
-				desc: tenant.erase,
-				extract: v => undefined
-			},
-		}
-	} satisfies QueryDescOf<typeof TenantService>,
 	["apptest.UserService"]: {
 		pick: v => ({key:{case: "id", value: v.id}}),
 		refs: v => [

@@ -3,24 +3,27 @@
 import * as Org from "./org.db.g.ts";
 import * as Page from "./page.db.g.ts";
 import * as Account from "./account.db.g.ts";
-import * as Note from "./note.db.g.ts";
 import * as Tenant from "./tenant.db.g.ts";
+import * as Device from "./device.db.g.ts";
+import * as Note from "./note.db.g.ts";
 import * as User from "./user.db.g.ts";
 
 export type Db = 
 	& Org.Db
 	& Page.Db
 	& Account.Db
-	& Note.Db
 	& Tenant.Db
+	& Device.Db
+	& Note.Db
 	& User.Db
 
 export interface DbClient {
 	readonly org: Org.TableService
 	readonly page: Page.TableService
 	readonly account: Account.TableService
-	readonly note: Note.TableService
 	readonly tenant: Tenant.TableService
+	readonly device: Device.TableService
+	readonly note: Note.TableService
 	readonly user: User.TableService
 }
 
@@ -28,8 +31,9 @@ export const DbService = {
 	[Org.TableName]: Org.TableService,
 	[Page.TableName]: Page.TableService,
 	[Account.TableName]: Account.TableService,
-	[Note.TableName]: Note.TableService,
 	[Tenant.TableName]: Tenant.TableService,
+	[Device.TableName]: Device.TableService,
+	[Note.TableName]: Note.TableService,
 	[User.TableName]: User.TableService,
 }
 
@@ -38,8 +42,9 @@ export function schemas(){
 		[Org.TableName]: Org.Schema,
 		[Page.TableName]: Page.Schema,
 		[Account.TableName]: Account.Schema,
-		[Note.TableName]: Note.Schema,
 		[Tenant.TableName]: Tenant.Schema,
+		[Device.TableName]: Device.Schema,
+		[Note.TableName]: Note.Schema,
 		[User.TableName]: User.Schema,
 	} as const
 }

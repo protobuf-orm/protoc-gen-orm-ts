@@ -1,0 +1,72 @@
+edition = "2023";
+
+package apptest;
+
+import "apptest/tenant.proto";
+import "orm.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "github.com/protobuf-orm/protoc-gen-orm-ts/internal/apptest";
+
+// Every UUID it has is in two of its keys.
+message Device {
+  bytes id = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+    default: ""
+  }];
+  Tenant tenant = 2 [(orm.edge) = {}];
+  bytes token = 3 [(orm.field) = {
+    type: TYPE_UUID
+    unique: true
+  }];
+  string alias = 4 [(orm.field) = {default: ""}];
+  string name = 5 [(orm.field) = {default: ""}];
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      erase: {}
+    }
+    indexes: [
+      {
+        name: "by_alias"
+        refs: [
+          {
+            name: "alias"
+            number: 4
+          },
+          {
+            name: "id"
+            number: 1
+          },
+          {
+            name: "tenant"
+            number: 2
+          }
+        ]
+        unique: true
+      },
+      {
+        name: "by_name"
+        refs: [
+          {
+            name: "name"
+            number: 5
+          },
+          {
+            name: "token"
+            number: 3
+          },
+          {
+            name: "tenant"
+            number: 2
+          }
+        ]
+        unique: true
+      }
+    ]
+  };
+}

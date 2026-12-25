@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/protobuf-orm/protobuf-orm/graph"
@@ -183,40 +184,21 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 		f.P(`		const k = `, "v."+x_key_name)
 	}
 	f.P(`		`, "w."+x_key_name, ` = k`)
-	for k := range info.Def.Keys() {
-		if k == x_key {
+	for _, p := range storedUuids(info.Def) {
+		if p == graph.Prop(x_key) {
+			// Written above, where it is also the key of the row.
 			continue
 		}
 
-		name := build.PropName(k.Name())
-		switch k := k.(type) {
+		name := build.PropName(p.Name())
+		switch p := p.(type) {
 		case graph.Field:
-			switch k.Type() {
-			case ormpb.Type_TYPE_UUID:
-				f.P(`		`, "w."+name, ` = uuid.u8_str(`, "v."+name, `)`)
-			}
-
-		case graph.Index:
-			for p := range k.Props() {
-				name := build.PropName(p.Name())
-				switch p := p.(type) {
-				case graph.Field:
-					switch p.Type() {
-					case ormpb.Type_TYPE_UUID:
-						f.P(`		`, "w."+name, ` = uuid.u8_str(`, "v."+name, `)`)
-					}
-
-				case graph.Edge:
-					k_target := p.Target().Key()
-					k_target_name := build.PropName(k_target.Name())
-					switch k_target.Type() {
-					case ormpb.Type_TYPE_UUID:
-						// An edge that is not set has no key to convert, and
-						// nothing to write one into.
-						f.P(`		if(`, "v."+name, `) `, "w."+name+"."+k_target_name, ` = uuid.u8_str(`, "v."+name+"."+k_target_name, `)`)
-					}
-				}
-			}
+			f.P(`		`, "w."+name, ` = uuid.u8_str(`, "v."+name, `)`)
+		case graph.Edge:
+			// An edge that is not set has no key to convert, and nothing to
+			// write one into.
+			path := edgeKeyPath(p)
+			f.P(`		if(`, "v."+name, `) `, "w."+path, ` = uuid.u8_str(`, "v."+path, `)`)
 		}
 	}
 	f.P(`		return [k, v]`)
@@ -226,34 +208,14 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 
 	//#region _hydrate
 	f.P(`	_hydrate(v: any): `, x_name, ` {`)
-	for k := range info.Def.Keys() {
-		name := build.PropName(k.Name())
-		switch k := k.(type) {
+	for _, p := range storedUuids(info.Def) {
+		name := build.PropName(p.Name())
+		switch p := p.(type) {
 		case graph.Field:
-			switch k.Type() {
-			case ormpb.Type_TYPE_UUID:
-				f.P(`		`, "v."+name, ` = uuid.str_u8(`, "v."+name, `)`)
-			}
-
-		case graph.Index:
-			for p := range k.Props() {
-				name := build.PropName(p.Name())
-				switch p := p.(type) {
-				case graph.Field:
-					switch p.Type() {
-					case ormpb.Type_TYPE_UUID:
-						f.P(`		`, "v."+name, ` = uuid.str_u8(`, "v."+name, `)`)
-					}
-
-				case graph.Edge:
-					y_key := p.Target().Key()
-					y_name := build.PropName(y_key.Name())
-					switch y_key.Type() {
-					case ormpb.Type_TYPE_UUID:
-						f.P(`		if(`, "v."+name, `) `, "v."+name+"."+y_name, ` = uuid.str_u8(`, "v."+name+"."+y_name, `)`)
-					}
-				}
-			}
+			f.P(`		`, "v."+name, ` = uuid.str_u8(`, "v."+name, `)`)
+		case graph.Edge:
+			path := edgeKeyPath(p)
+			f.P(`		if(`, "v."+name, `) `, "v."+path, ` = uuid.str_u8(`, "v."+path, `)`)
 		}
 	}
 	f.P(`		return create(this._schema, v)`)
@@ -325,7 +287,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 				name := build.PropName(p.Name())
 				switch p := p.(type) {
 				case graph.Field:
-					f.P(`					'`, name, `': `, "v."+name, `,`)
+					f.P(`					'`, name, `': `, keyer(p.Type(), "v."+name), `,`)
 				case graph.Edge:
 					y_key := p.Target().Key()
 					y_path := edgeKeyPath(p)
@@ -369,4 +331,36 @@ func keyer(t ormpb.Type, v string) string {
 // the entity it names.
 func edgeKeyPath(e graph.Edge) string {
 	return build.PropName(e.Name()) + "." + build.PropName(e.Target().Key().Name())
+}
+
+// storedUuids are the props whose UUID is stored as a string, since it is one
+// that a row is looked up by: the fields that are a key or a part of one, and
+// the edges that are a part of one, whose UUID is the key of their target.
+//
+// Each is there once, however many keys it is in. A conversion is made in
+// place, so one made again is made of what is converted already, and `u8_str`
+// does not refuse a string: it takes sixteen characters of it for the bytes.
+func storedUuids(e graph.Entity) []graph.Prop {
+	vs := []graph.Prop{}
+	add := func(p graph.Prop, key graph.Field) {
+		if key.Type() == ormpb.Type_TYPE_UUID && !slices.Contains(vs, p) {
+			vs = append(vs, p)
+		}
+	}
+	for k := range e.Keys() {
+		switch k := k.(type) {
+		case graph.Field:
+			add(k, k)
+		case graph.Index:
+			for p := range k.Props() {
+				switch p := p.(type) {
+				case graph.Field:
+					add(p, p)
+				case graph.Edge:
+					add(p, p.Target().Key())
+				}
+			}
+		}
+	}
+	return vs
 }
