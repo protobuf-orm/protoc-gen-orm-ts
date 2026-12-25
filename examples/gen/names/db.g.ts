@@ -8,6 +8,22 @@ import * as Await from "./await.db.g.ts";
 import * as Arguments from "./arguments.db.g.ts";
 import * as Undefined from "./undefined.db.g.ts";
 import * as Queries from "./queries.db.g.ts";
+import * as Db$ from "./db.db.g.ts";
+import * as DbClient$ from "./dbclient.db.g.ts";
+import * as TableName from "./tablename.db.g.ts";
+import * as TableService from "./tableservice.db.g.ts";
+import * as TableBase from "./tablebase.db.g.ts";
+import * as Schema from "./schema.db.g.ts";
+import * as Desc from "./desc.db.g.ts";
+import * as Key from "./key.db.g.ts";
+import * as Code from "./code.db.g.ts";
+import * as DbOf from "./dbof.db.g.ts";
+import * as EntityOf from "./entityof.db.g.ts";
+import * as ValueOf from "./valueof.db.g.ts";
+import * as MessageInitShape from "./messageinitshape.db.g.ts";
+import * as Promise from "./promise.db.g.ts";
+import * as Object from "./object.db.g.ts";
+import * as Partial from "./partial.db.g.ts";
 
 export type Db = 
 	& Class.Db
@@ -18,6 +34,22 @@ export type Db =
 	& Arguments.Db
 	& Undefined.Db
 	& Queries.Db
+	& Db$.Db
+	& DbClient$.Db
+	& TableName.Db
+	& TableService.Db
+	& TableBase.Db
+	& Schema.Db
+	& Desc.Db
+	& Key.Db
+	& Code.Db
+	& DbOf.Db
+	& EntityOf.Db
+	& ValueOf.Db
+	& MessageInitShape.Db
+	& Promise.Db
+	& Object.Db
+	& Partial.Db
 
 export interface DbClient {
 	readonly class: Class.TableService
@@ -28,6 +60,22 @@ export interface DbClient {
 	readonly arguments: Arguments.TableService
 	readonly undefined: Undefined.TableService
 	readonly queries: Queries.TableService
+	readonly db: Db$.TableService
+	readonly dbclient: DbClient$.TableService
+	readonly tablename: TableName.TableService
+	readonly tableservice: TableService.TableService
+	readonly tablebase: TableBase.TableService
+	readonly schema: Schema.TableService
+	readonly desc: Desc.TableService
+	readonly key: Key.TableService
+	readonly code: Code.TableService
+	readonly dbof: DbOf.TableService
+	readonly entityof: EntityOf.TableService
+	readonly valueof: ValueOf.TableService
+	readonly messageinitshape: MessageInitShape.TableService
+	readonly promise: Promise.TableService
+	readonly object: Object.TableService
+	readonly partial: Partial.TableService
 }
 
 export const DbService = {
@@ -39,6 +87,22 @@ export const DbService = {
 	[Arguments.TableName]: Arguments.TableService,
 	[Undefined.TableName]: Undefined.TableService,
 	[Queries.TableName]: Queries.TableService,
+	[Db$.TableName]: Db$.TableService,
+	[DbClient$.TableName]: DbClient$.TableService,
+	[TableName.TableName]: TableName.TableService,
+	[TableService.TableName]: TableService.TableService,
+	[TableBase.TableName]: TableBase.TableService,
+	[Schema.TableName]: Schema.TableService,
+	[Desc.TableName]: Desc.TableService,
+	[Key.TableName]: Key.TableService,
+	[Code.TableName]: Code.TableService,
+	[DbOf.TableName]: DbOf.TableService,
+	[EntityOf.TableName]: EntityOf.TableService,
+	[ValueOf.TableName]: ValueOf.TableService,
+	[MessageInitShape.TableName]: MessageInitShape.TableService,
+	[Promise.TableName]: Promise.TableService,
+	[Object.TableName]: Object.TableService,
+	[Partial.TableName]: Partial.TableService,
 }
 
 export function schemas(){
@@ -51,5 +115,21 @@ export function schemas(){
 		[Arguments.TableName]: Arguments.Schema,
 		[Undefined.TableName]: Undefined.Schema,
 		[Queries.TableName]: Queries.Schema,
+		[Db$.TableName]: Db$.Schema,
+		[DbClient$.TableName]: DbClient$.Schema,
+		[TableName.TableName]: TableName.Schema,
+		[TableService.TableName]: TableService.Schema,
+		[TableBase.TableName]: TableBase.Schema,
+		[Schema.TableName]: Schema.Schema,
+		[Desc.TableName]: Desc.Schema,
+		[Key.TableName]: Key.Schema,
+		[Code.TableName]: Code.Schema,
+		[DbOf.TableName]: DbOf.Schema,
+		[EntityOf.TableName]: EntityOf.Schema,
+		[ValueOf.TableName]: ValueOf.Schema,
+		[MessageInitShape.TableName]: MessageInitShape.Schema,
+		[Promise.TableName]: Promise.Schema,
+		[Object.TableName]: Object.Schema,
+		[Partial.TableName]: Partial.Schema,
 	} as const
 }

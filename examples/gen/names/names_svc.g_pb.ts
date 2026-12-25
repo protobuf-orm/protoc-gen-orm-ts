@@ -7,7 +7,7 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
-import type { ArgumentsSchema, AwaitSchema, ClassSchema, DefaultSchema, DeleteSchema, FunctionSchema, QueriesSchema, UndefinedSchema } from "./names_pb";
+import type { ArgumentsSchema, AwaitSchema, ClassSchema, CodeSchema, DbClientSchema, DbOfSchema, DbSchema, DefaultSchema, DeleteSchema, DescSchema, EntityOfSchema, FunctionSchema, KeySchema, MessageInitShapeSchema, ObjectSchema, PartialSchema, PromiseSchema, QueriesSchema, SchemaSchema, TableBaseSchema, TableNameSchema, TableServiceSchema, UndefinedSchema, ValueOfSchema } from "./names_pb";
 import { file_names_names } from "./names_pb";
 import { file_orm } from "../orm_pb";
 import type { Message } from "@bufbuild/protobuf";
@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file names/names_svc.g.proto.
  */
 export const file_names_names_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("ChduYW1lcy9uYW1lc19zdmMuZy5wcm90bxIFbmFtZXMiJQoPQ2xhc3NBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEAiJwoIQ2xhc3NSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSIaCgtDbGFzc1NlbGVjdBILCgNhbGwYASABKAgiUwoPQ2xhc3NHZXRSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLm5hbWVzLkNsYXNzUmVmEiIKBnNlbGVjdBgCIAEoCzISLm5hbWVzLkNsYXNzU2VsZWN0IjEKEUNsYXNzUGF0Y2hSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLm5hbWVzLkNsYXNzUmVmIiQKEkNsYXNzRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJwoRRGVmYXVsdEFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCIpCgpEZWZhdWx0UmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiHAoNRGVmYXVsdFNlbGVjdBILCgNhbGwYASABKAgiWQoRRGVmYXVsdEdldFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuRGVmYXVsdFJlZhIkCgZzZWxlY3QYAiABKAsyFC5uYW1lcy5EZWZhdWx0U2VsZWN0IjUKE0RlZmF1bHRQYXRjaFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuRGVmYXVsdFJlZiImChREZWZhdWx0RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJgoQRGVsZXRlQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIigKCURlbGV0ZVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IhsKDERlbGV0ZVNlbGVjdBILCgNhbGwYASABKAgiVgoQRGVsZXRlR2V0UmVxdWVzdBIdCgNyZWYYASABKAsyEC5uYW1lcy5EZWxldGVSZWYSIwoGc2VsZWN0GAIgASgLMhMubmFtZXMuRGVsZXRlU2VsZWN0IjMKEkRlbGV0ZVBhdGNoUmVxdWVzdBIdCgNyZWYYASABKAsyEC5uYW1lcy5EZWxldGVSZWYiJQoTRGVsZXRlRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiKAoSRnVuY3Rpb25BZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEAiKgoLRnVuY3Rpb25SZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSIdCg5GdW5jdGlvblNlbGVjdBILCgNhbGwYASABKAgiXAoSRnVuY3Rpb25HZXRSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLm5hbWVzLkZ1bmN0aW9uUmVmEiUKBnNlbGVjdBgCIAEoCzIVLm5hbWVzLkZ1bmN0aW9uU2VsZWN0IjcKFEZ1bmN0aW9uUGF0Y2hSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLm5hbWVzLkZ1bmN0aW9uUmVmIicKFUZ1bmN0aW9uRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJQoPQXdhaXRBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEAiJwoIQXdhaXRSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSIaCgtBd2FpdFNlbGVjdBILCgNhbGwYASABKAgiUwoPQXdhaXRHZXRSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLm5hbWVzLkF3YWl0UmVmEiIKBnNlbGVjdBgCIAEoCzISLm5hbWVzLkF3YWl0U2VsZWN0IjEKEUF3YWl0UGF0Y2hSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLm5hbWVzLkF3YWl0UmVmIiQKEkF3YWl0RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiKQoTQXJndW1lbnRzQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIisKDEFyZ3VtZW50c1JlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5Ih4KD0FyZ3VtZW50c1NlbGVjdBILCgNhbGwYASABKAgiXwoTQXJndW1lbnRzR2V0UmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5Bcmd1bWVudHNSZWYSJgoGc2VsZWN0GAIgASgLMhYubmFtZXMuQXJndW1lbnRzU2VsZWN0IjkKFUFyZ3VtZW50c1BhdGNoUmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5Bcmd1bWVudHNSZWYiKAoWQXJndW1lbnRzRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiKQoTVW5kZWZpbmVkQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIisKDFVuZGVmaW5lZFJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5Ih4KD1VuZGVmaW5lZFNlbGVjdBILCgNhbGwYASABKAgiXwoTVW5kZWZpbmVkR2V0UmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5VbmRlZmluZWRSZWYSJgoGc2VsZWN0GAIgASgLMhYubmFtZXMuVW5kZWZpbmVkU2VsZWN0IjkKFVVuZGVmaW5lZFBhdGNoUmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5VbmRlZmluZWRSZWYiKAoWVW5kZWZpbmVkRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJwoRUXVlcmllc0FkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCIpCgpRdWVyaWVzUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiHAoNUXVlcmllc1NlbGVjdBILCgNhbGwYASABKAgiWQoRUXVlcmllc0dldFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuUXVlcmllc1JlZhIkCgZzZWxlY3QYAiABKAsyFC5uYW1lcy5RdWVyaWVzU2VsZWN0IjUKE1F1ZXJpZXNQYXRjaFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuUXVlcmllc1JlZiImChRRdWVyaWVzRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgyzgEKDENsYXNzU2VydmljZRIrCgNBZGQSFi5uYW1lcy5DbGFzc0FkZFJlcXVlc3QaDC5uYW1lcy5DbGFzcxIrCgNHZXQSFi5uYW1lcy5DbGFzc0dldFJlcXVlc3QaDC5uYW1lcy5DbGFzcxIvCgVQYXRjaBIYLm5hbWVzLkNsYXNzUGF0Y2hSZXF1ZXN0GgwubmFtZXMuQ2xhc3MSMwoFRXJhc2USDy5uYW1lcy5DbGFzc1JlZhoZLm5hbWVzLkNsYXNzRXJhc2VSZXNwb25zZTLgAQoORGVmYXVsdFNlcnZpY2USLwoDQWRkEhgubmFtZXMuRGVmYXVsdEFkZFJlcXVlc3QaDi5uYW1lcy5EZWZhdWx0Ei8KA0dldBIYLm5hbWVzLkRlZmF1bHRHZXRSZXF1ZXN0Gg4ubmFtZXMuRGVmYXVsdBIzCgVQYXRjaBIaLm5hbWVzLkRlZmF1bHRQYXRjaFJlcXVlc3QaDi5uYW1lcy5EZWZhdWx0EjcKBUVyYXNlEhEubmFtZXMuRGVmYXVsdFJlZhobLm5hbWVzLkRlZmF1bHRFcmFzZVJlc3BvbnNlMtcBCg1EZWxldGVTZXJ2aWNlEi0KA0FkZBIXLm5hbWVzLkRlbGV0ZUFkZFJlcXVlc3QaDS5uYW1lcy5EZWxldGUSLQoDR2V0EhcubmFtZXMuRGVsZXRlR2V0UmVxdWVzdBoNLm5hbWVzLkRlbGV0ZRIxCgVQYXRjaBIZLm5hbWVzLkRlbGV0ZVBhdGNoUmVxdWVzdBoNLm5hbWVzLkRlbGV0ZRI1CgVFcmFzZRIQLm5hbWVzLkRlbGV0ZVJlZhoaLm5hbWVzLkRlbGV0ZUVyYXNlUmVzcG9uc2Uy6QEKD0Z1bmN0aW9uU2VydmljZRIxCgNBZGQSGS5uYW1lcy5GdW5jdGlvbkFkZFJlcXVlc3QaDy5uYW1lcy5GdW5jdGlvbhIxCgNHZXQSGS5uYW1lcy5GdW5jdGlvbkdldFJlcXVlc3QaDy5uYW1lcy5GdW5jdGlvbhI1CgVQYXRjaBIbLm5hbWVzLkZ1bmN0aW9uUGF0Y2hSZXF1ZXN0Gg8ubmFtZXMuRnVuY3Rpb24SOQoFRXJhc2USEi5uYW1lcy5GdW5jdGlvblJlZhocLm5hbWVzLkZ1bmN0aW9uRXJhc2VSZXNwb25zZTLOAQoMQXdhaXRTZXJ2aWNlEisKA0FkZBIWLm5hbWVzLkF3YWl0QWRkUmVxdWVzdBoMLm5hbWVzLkF3YWl0EisKA0dldBIWLm5hbWVzLkF3YWl0R2V0UmVxdWVzdBoMLm5hbWVzLkF3YWl0Ei8KBVBhdGNoEhgubmFtZXMuQXdhaXRQYXRjaFJlcXVlc3QaDC5uYW1lcy5Bd2FpdBIzCgVFcmFzZRIPLm5hbWVzLkF3YWl0UmVmGhkubmFtZXMuQXdhaXRFcmFzZVJlc3BvbnNlMvIBChBBcmd1bWVudHNTZXJ2aWNlEjMKA0FkZBIaLm5hbWVzLkFyZ3VtZW50c0FkZFJlcXVlc3QaEC5uYW1lcy5Bcmd1bWVudHMSMwoDR2V0EhoubmFtZXMuQXJndW1lbnRzR2V0UmVxdWVzdBoQLm5hbWVzLkFyZ3VtZW50cxI3CgVQYXRjaBIcLm5hbWVzLkFyZ3VtZW50c1BhdGNoUmVxdWVzdBoQLm5hbWVzLkFyZ3VtZW50cxI7CgVFcmFzZRITLm5hbWVzLkFyZ3VtZW50c1JlZhodLm5hbWVzLkFyZ3VtZW50c0VyYXNlUmVzcG9uc2Uy8gEKEFVuZGVmaW5lZFNlcnZpY2USMwoDQWRkEhoubmFtZXMuVW5kZWZpbmVkQWRkUmVxdWVzdBoQLm5hbWVzLlVuZGVmaW5lZBIzCgNHZXQSGi5uYW1lcy5VbmRlZmluZWRHZXRSZXF1ZXN0GhAubmFtZXMuVW5kZWZpbmVkEjcKBVBhdGNoEhwubmFtZXMuVW5kZWZpbmVkUGF0Y2hSZXF1ZXN0GhAubmFtZXMuVW5kZWZpbmVkEjsKBUVyYXNlEhMubmFtZXMuVW5kZWZpbmVkUmVmGh0ubmFtZXMuVW5kZWZpbmVkRXJhc2VSZXNwb25zZTLgAQoOUXVlcmllc1NlcnZpY2USLwoDQWRkEhgubmFtZXMuUXVlcmllc0FkZFJlcXVlc3QaDi5uYW1lcy5RdWVyaWVzEi8KA0dldBIYLm5hbWVzLlF1ZXJpZXNHZXRSZXF1ZXN0Gg4ubmFtZXMuUXVlcmllcxIzCgVQYXRjaBIaLm5hbWVzLlF1ZXJpZXNQYXRjaFJlcXVlc3QaDi5uYW1lcy5RdWVyaWVzEjcKBUVyYXNlEhEubmFtZXMuUXVlcmllc1JlZhobLm5hbWVzLlF1ZXJpZXNFcmFzZVJlc3BvbnNlQjpaOGdpdGh1Yi5jb20vcHJvdG9idWYtb3JtL3Byb3RvYy1nZW4tb3JtLXRzL2ludGVybmFsL25hbWVzYghlZGl0aW9uc3DoBw", [file_names_names, file_orm]);
+  fileDesc("ChduYW1lcy9uYW1lc19zdmMuZy5wcm90bxIFbmFtZXMiJQoPQ2xhc3NBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEAiJwoIQ2xhc3NSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSIaCgtDbGFzc1NlbGVjdBILCgNhbGwYASABKAgiUwoPQ2xhc3NHZXRSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLm5hbWVzLkNsYXNzUmVmEiIKBnNlbGVjdBgCIAEoCzISLm5hbWVzLkNsYXNzU2VsZWN0IjEKEUNsYXNzUGF0Y2hSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLm5hbWVzLkNsYXNzUmVmIiQKEkNsYXNzRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJwoRRGVmYXVsdEFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCIpCgpEZWZhdWx0UmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiHAoNRGVmYXVsdFNlbGVjdBILCgNhbGwYASABKAgiWQoRRGVmYXVsdEdldFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuRGVmYXVsdFJlZhIkCgZzZWxlY3QYAiABKAsyFC5uYW1lcy5EZWZhdWx0U2VsZWN0IjUKE0RlZmF1bHRQYXRjaFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuRGVmYXVsdFJlZiImChREZWZhdWx0RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJgoQRGVsZXRlQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIigKCURlbGV0ZVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IhsKDERlbGV0ZVNlbGVjdBILCgNhbGwYASABKAgiVgoQRGVsZXRlR2V0UmVxdWVzdBIdCgNyZWYYASABKAsyEC5uYW1lcy5EZWxldGVSZWYSIwoGc2VsZWN0GAIgASgLMhMubmFtZXMuRGVsZXRlU2VsZWN0IjMKEkRlbGV0ZVBhdGNoUmVxdWVzdBIdCgNyZWYYASABKAsyEC5uYW1lcy5EZWxldGVSZWYiJQoTRGVsZXRlRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiKAoSRnVuY3Rpb25BZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEAiKgoLRnVuY3Rpb25SZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSIdCg5GdW5jdGlvblNlbGVjdBILCgNhbGwYASABKAgiXAoSRnVuY3Rpb25HZXRSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLm5hbWVzLkZ1bmN0aW9uUmVmEiUKBnNlbGVjdBgCIAEoCzIVLm5hbWVzLkZ1bmN0aW9uU2VsZWN0IjcKFEZ1bmN0aW9uUGF0Y2hSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLm5hbWVzLkZ1bmN0aW9uUmVmIicKFUZ1bmN0aW9uRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJQoPQXdhaXRBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEAiJwoIQXdhaXRSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSIaCgtBd2FpdFNlbGVjdBILCgNhbGwYASABKAgiUwoPQXdhaXRHZXRSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLm5hbWVzLkF3YWl0UmVmEiIKBnNlbGVjdBgCIAEoCzISLm5hbWVzLkF3YWl0U2VsZWN0IjEKEUF3YWl0UGF0Y2hSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLm5hbWVzLkF3YWl0UmVmIiQKEkF3YWl0RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiKQoTQXJndW1lbnRzQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIisKDEFyZ3VtZW50c1JlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5Ih4KD0FyZ3VtZW50c1NlbGVjdBILCgNhbGwYASABKAgiXwoTQXJndW1lbnRzR2V0UmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5Bcmd1bWVudHNSZWYSJgoGc2VsZWN0GAIgASgLMhYubmFtZXMuQXJndW1lbnRzU2VsZWN0IjkKFUFyZ3VtZW50c1BhdGNoUmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5Bcmd1bWVudHNSZWYiKAoWQXJndW1lbnRzRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiKQoTVW5kZWZpbmVkQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIisKDFVuZGVmaW5lZFJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5Ih4KD1VuZGVmaW5lZFNlbGVjdBILCgNhbGwYASABKAgiXwoTVW5kZWZpbmVkR2V0UmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5VbmRlZmluZWRSZWYSJgoGc2VsZWN0GAIgASgLMhYubmFtZXMuVW5kZWZpbmVkU2VsZWN0IjkKFVVuZGVmaW5lZFBhdGNoUmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5VbmRlZmluZWRSZWYiKAoWVW5kZWZpbmVkRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJwoRUXVlcmllc0FkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCIpCgpRdWVyaWVzUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiHAoNUXVlcmllc1NlbGVjdBILCgNhbGwYASABKAgiWQoRUXVlcmllc0dldFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuUXVlcmllc1JlZhIkCgZzZWxlY3QYAiABKAsyFC5uYW1lcy5RdWVyaWVzU2VsZWN0IjUKE1F1ZXJpZXNQYXRjaFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuUXVlcmllc1JlZiImChRRdWVyaWVzRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiIgoMRGJBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEAiJAoFRGJSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSIXCghEYlNlbGVjdBILCgNhbGwYASABKAgiSgoMRGJHZXRSZXF1ZXN0EhkKA3JlZhgBIAEoCzIMLm5hbWVzLkRiUmVmEh8KBnNlbGVjdBgCIAEoCzIPLm5hbWVzLkRiU2VsZWN0IisKDkRiUGF0Y2hSZXF1ZXN0EhkKA3JlZhgBIAEoCzIMLm5hbWVzLkRiUmVmIiEKD0RiRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiKAoSRGJDbGllbnRBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEAiKgoLRGJDbGllbnRSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSIdCg5EYkNsaWVudFNlbGVjdBILCgNhbGwYASABKAgiXAoSRGJDbGllbnRHZXRSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLm5hbWVzLkRiQ2xpZW50UmVmEiUKBnNlbGVjdBgCIAEoCzIVLm5hbWVzLkRiQ2xpZW50U2VsZWN0IjcKFERiQ2xpZW50UGF0Y2hSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLm5hbWVzLkRiQ2xpZW50UmVmIicKFURiQ2xpZW50RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiKQoTVGFibGVOYW1lQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIisKDFRhYmxlTmFtZVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5Ih4KD1RhYmxlTmFtZVNlbGVjdBILCgNhbGwYASABKAgiXwoTVGFibGVOYW1lR2V0UmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5UYWJsZU5hbWVSZWYSJgoGc2VsZWN0GAIgASgLMhYubmFtZXMuVGFibGVOYW1lU2VsZWN0IjkKFVRhYmxlTmFtZVBhdGNoUmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5UYWJsZU5hbWVSZWYiKAoWVGFibGVOYW1lRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiLAoWVGFibGVTZXJ2aWNlQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIi4KD1RhYmxlU2VydmljZVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IiEKElRhYmxlU2VydmljZVNlbGVjdBILCgNhbGwYASABKAgiaAoWVGFibGVTZXJ2aWNlR2V0UmVxdWVzdBIjCgNyZWYYASABKAsyFi5uYW1lcy5UYWJsZVNlcnZpY2VSZWYSKQoGc2VsZWN0GAIgASgLMhkubmFtZXMuVGFibGVTZXJ2aWNlU2VsZWN0Ij8KGFRhYmxlU2VydmljZVBhdGNoUmVxdWVzdBIjCgNyZWYYASABKAsyFi5uYW1lcy5UYWJsZVNlcnZpY2VSZWYiKwoZVGFibGVTZXJ2aWNlRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiKQoTVGFibGVCYXNlQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIisKDFRhYmxlQmFzZVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5Ih4KD1RhYmxlQmFzZVNlbGVjdBILCgNhbGwYASABKAgiXwoTVGFibGVCYXNlR2V0UmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5UYWJsZUJhc2VSZWYSJgoGc2VsZWN0GAIgASgLMhYubmFtZXMuVGFibGVCYXNlU2VsZWN0IjkKFVRhYmxlQmFzZVBhdGNoUmVxdWVzdBIgCgNyZWYYASABKAsyEy5uYW1lcy5UYWJsZUJhc2VSZWYiKAoWVGFibGVCYXNlRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJgoQU2NoZW1hQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIigKCVNjaGVtYVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IhsKDFNjaGVtYVNlbGVjdBILCgNhbGwYASABKAgiVgoQU2NoZW1hR2V0UmVxdWVzdBIdCgNyZWYYASABKAsyEC5uYW1lcy5TY2hlbWFSZWYSIwoGc2VsZWN0GAIgASgLMhMubmFtZXMuU2NoZW1hU2VsZWN0IjMKElNjaGVtYVBhdGNoUmVxdWVzdBIdCgNyZWYYASABKAsyEC5uYW1lcy5TY2hlbWFSZWYiJQoTU2NoZW1hRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJAoORGVzY0FkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCImCgdEZXNjUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiGQoKRGVzY1NlbGVjdBILCgNhbGwYASABKAgiUAoORGVzY0dldFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubmFtZXMuRGVzY1JlZhIhCgZzZWxlY3QYAiABKAsyES5uYW1lcy5EZXNjU2VsZWN0Ii8KEERlc2NQYXRjaFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubmFtZXMuRGVzY1JlZiIjChFEZXNjRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiIwoNS2V5QWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIiUKBktleVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IhgKCUtleVNlbGVjdBILCgNhbGwYASABKAgiTQoNS2V5R2V0UmVxdWVzdBIaCgNyZWYYASABKAsyDS5uYW1lcy5LZXlSZWYSIAoGc2VsZWN0GAIgASgLMhAubmFtZXMuS2V5U2VsZWN0Ii0KD0tleVBhdGNoUmVxdWVzdBIaCgNyZWYYASABKAsyDS5uYW1lcy5LZXlSZWYiIgoQS2V5RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJAoOQ29kZUFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCImCgdDb2RlUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiGQoKQ29kZVNlbGVjdBILCgNhbGwYASABKAgiUAoOQ29kZUdldFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubmFtZXMuQ29kZVJlZhIhCgZzZWxlY3QYAiABKAsyES5uYW1lcy5Db2RlU2VsZWN0Ii8KEENvZGVQYXRjaFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubmFtZXMuQ29kZVJlZiIjChFDb2RlRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJAoORGJPZkFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCImCgdEYk9mUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiGQoKRGJPZlNlbGVjdBILCgNhbGwYASABKAgiUAoORGJPZkdldFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubmFtZXMuRGJPZlJlZhIhCgZzZWxlY3QYAiABKAsyES5uYW1lcy5EYk9mU2VsZWN0Ii8KEERiT2ZQYXRjaFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubmFtZXMuRGJPZlJlZiIjChFEYk9mRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiKAoSRW50aXR5T2ZBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEAiKgoLRW50aXR5T2ZSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSIdCg5FbnRpdHlPZlNlbGVjdBILCgNhbGwYASABKAgiXAoSRW50aXR5T2ZHZXRSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLm5hbWVzLkVudGl0eU9mUmVmEiUKBnNlbGVjdBgCIAEoCzIVLm5hbWVzLkVudGl0eU9mU2VsZWN0IjcKFEVudGl0eU9mUGF0Y2hSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLm5hbWVzLkVudGl0eU9mUmVmIicKFUVudGl0eU9mRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJwoRVmFsdWVPZkFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCIpCgpWYWx1ZU9mUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiHAoNVmFsdWVPZlNlbGVjdBILCgNhbGwYASABKAgiWQoRVmFsdWVPZkdldFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuVmFsdWVPZlJlZhIkCgZzZWxlY3QYAiABKAsyFC5uYW1lcy5WYWx1ZU9mU2VsZWN0IjUKE1ZhbHVlT2ZQYXRjaFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuVmFsdWVPZlJlZiImChRWYWx1ZU9mRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiMAoaTWVzc2FnZUluaXRTaGFwZUFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCIyChNNZXNzYWdlSW5pdFNoYXBlUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiJQoWTWVzc2FnZUluaXRTaGFwZVNlbGVjdBILCgNhbGwYASABKAgidAoaTWVzc2FnZUluaXRTaGFwZUdldFJlcXVlc3QSJwoDcmVmGAEgASgLMhoubmFtZXMuTWVzc2FnZUluaXRTaGFwZVJlZhItCgZzZWxlY3QYAiABKAsyHS5uYW1lcy5NZXNzYWdlSW5pdFNoYXBlU2VsZWN0IkcKHE1lc3NhZ2VJbml0U2hhcGVQYXRjaFJlcXVlc3QSJwoDcmVmGAEgASgLMhoubmFtZXMuTWVzc2FnZUluaXRTaGFwZVJlZiIvCh1NZXNzYWdlSW5pdFNoYXBlRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJwoRUHJvbWlzZUFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCIpCgpQcm9taXNlUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiHAoNUHJvbWlzZVNlbGVjdBILCgNhbGwYASABKAgiWQoRUHJvbWlzZUdldFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuUHJvbWlzZVJlZhIkCgZzZWxlY3QYAiABKAsyFC5uYW1lcy5Qcm9taXNlU2VsZWN0IjUKE1Byb21pc2VQYXRjaFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuUHJvbWlzZVJlZiImChRQcm9taXNlRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJgoQT2JqZWN0QWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAIigKCU9iamVjdFJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IhsKDE9iamVjdFNlbGVjdBILCgNhbGwYASABKAgiVgoQT2JqZWN0R2V0UmVxdWVzdBIdCgNyZWYYASABKAsyEC5uYW1lcy5PYmplY3RSZWYSIwoGc2VsZWN0GAIgASgLMhMubmFtZXMuT2JqZWN0U2VsZWN0IjMKEk9iamVjdFBhdGNoUmVxdWVzdBIdCgNyZWYYASABKAsyEC5uYW1lcy5PYmplY3RSZWYiJQoTT2JqZWN0RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiJwoRUGFydGlhbEFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQCIpCgpQYXJ0aWFsUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiHAoNUGFydGlhbFNlbGVjdBILCgNhbGwYASABKAgiWQoRUGFydGlhbEdldFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuUGFydGlhbFJlZhIkCgZzZWxlY3QYAiABKAsyFC5uYW1lcy5QYXJ0aWFsU2VsZWN0IjUKE1BhcnRpYWxQYXRjaFJlcXVlc3QSHgoDcmVmGAEgASgLMhEubmFtZXMuUGFydGlhbFJlZiImChRQYXJ0aWFsRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgyzgEKDENsYXNzU2VydmljZRIrCgNBZGQSFi5uYW1lcy5DbGFzc0FkZFJlcXVlc3QaDC5uYW1lcy5DbGFzcxIrCgNHZXQSFi5uYW1lcy5DbGFzc0dldFJlcXVlc3QaDC5uYW1lcy5DbGFzcxIvCgVQYXRjaBIYLm5hbWVzLkNsYXNzUGF0Y2hSZXF1ZXN0GgwubmFtZXMuQ2xhc3MSMwoFRXJhc2USDy5uYW1lcy5DbGFzc1JlZhoZLm5hbWVzLkNsYXNzRXJhc2VSZXNwb25zZTLgAQoORGVmYXVsdFNlcnZpY2USLwoDQWRkEhgubmFtZXMuRGVmYXVsdEFkZFJlcXVlc3QaDi5uYW1lcy5EZWZhdWx0Ei8KA0dldBIYLm5hbWVzLkRlZmF1bHRHZXRSZXF1ZXN0Gg4ubmFtZXMuRGVmYXVsdBIzCgVQYXRjaBIaLm5hbWVzLkRlZmF1bHRQYXRjaFJlcXVlc3QaDi5uYW1lcy5EZWZhdWx0EjcKBUVyYXNlEhEubmFtZXMuRGVmYXVsdFJlZhobLm5hbWVzLkRlZmF1bHRFcmFzZVJlc3BvbnNlMtcBCg1EZWxldGVTZXJ2aWNlEi0KA0FkZBIXLm5hbWVzLkRlbGV0ZUFkZFJlcXVlc3QaDS5uYW1lcy5EZWxldGUSLQoDR2V0EhcubmFtZXMuRGVsZXRlR2V0UmVxdWVzdBoNLm5hbWVzLkRlbGV0ZRIxCgVQYXRjaBIZLm5hbWVzLkRlbGV0ZVBhdGNoUmVxdWVzdBoNLm5hbWVzLkRlbGV0ZRI1CgVFcmFzZRIQLm5hbWVzLkRlbGV0ZVJlZhoaLm5hbWVzLkRlbGV0ZUVyYXNlUmVzcG9uc2Uy6QEKD0Z1bmN0aW9uU2VydmljZRIxCgNBZGQSGS5uYW1lcy5GdW5jdGlvbkFkZFJlcXVlc3QaDy5uYW1lcy5GdW5jdGlvbhIxCgNHZXQSGS5uYW1lcy5GdW5jdGlvbkdldFJlcXVlc3QaDy5uYW1lcy5GdW5jdGlvbhI1CgVQYXRjaBIbLm5hbWVzLkZ1bmN0aW9uUGF0Y2hSZXF1ZXN0Gg8ubmFtZXMuRnVuY3Rpb24SOQoFRXJhc2USEi5uYW1lcy5GdW5jdGlvblJlZhocLm5hbWVzLkZ1bmN0aW9uRXJhc2VSZXNwb25zZTLOAQoMQXdhaXRTZXJ2aWNlEisKA0FkZBIWLm5hbWVzLkF3YWl0QWRkUmVxdWVzdBoMLm5hbWVzLkF3YWl0EisKA0dldBIWLm5hbWVzLkF3YWl0R2V0UmVxdWVzdBoMLm5hbWVzLkF3YWl0Ei8KBVBhdGNoEhgubmFtZXMuQXdhaXRQYXRjaFJlcXVlc3QaDC5uYW1lcy5Bd2FpdBIzCgVFcmFzZRIPLm5hbWVzLkF3YWl0UmVmGhkubmFtZXMuQXdhaXRFcmFzZVJlc3BvbnNlMvIBChBBcmd1bWVudHNTZXJ2aWNlEjMKA0FkZBIaLm5hbWVzLkFyZ3VtZW50c0FkZFJlcXVlc3QaEC5uYW1lcy5Bcmd1bWVudHMSMwoDR2V0EhoubmFtZXMuQXJndW1lbnRzR2V0UmVxdWVzdBoQLm5hbWVzLkFyZ3VtZW50cxI3CgVQYXRjaBIcLm5hbWVzLkFyZ3VtZW50c1BhdGNoUmVxdWVzdBoQLm5hbWVzLkFyZ3VtZW50cxI7CgVFcmFzZRITLm5hbWVzLkFyZ3VtZW50c1JlZhodLm5hbWVzLkFyZ3VtZW50c0VyYXNlUmVzcG9uc2Uy8gEKEFVuZGVmaW5lZFNlcnZpY2USMwoDQWRkEhoubmFtZXMuVW5kZWZpbmVkQWRkUmVxdWVzdBoQLm5hbWVzLlVuZGVmaW5lZBIzCgNHZXQSGi5uYW1lcy5VbmRlZmluZWRHZXRSZXF1ZXN0GhAubmFtZXMuVW5kZWZpbmVkEjcKBVBhdGNoEhwubmFtZXMuVW5kZWZpbmVkUGF0Y2hSZXF1ZXN0GhAubmFtZXMuVW5kZWZpbmVkEjsKBUVyYXNlEhMubmFtZXMuVW5kZWZpbmVkUmVmGh0ubmFtZXMuVW5kZWZpbmVkRXJhc2VSZXNwb25zZTLgAQoOUXVlcmllc1NlcnZpY2USLwoDQWRkEhgubmFtZXMuUXVlcmllc0FkZFJlcXVlc3QaDi5uYW1lcy5RdWVyaWVzEi8KA0dldBIYLm5hbWVzLlF1ZXJpZXNHZXRSZXF1ZXN0Gg4ubmFtZXMuUXVlcmllcxIzCgVQYXRjaBIaLm5hbWVzLlF1ZXJpZXNQYXRjaFJlcXVlc3QaDi5uYW1lcy5RdWVyaWVzEjcKBUVyYXNlEhEubmFtZXMuUXVlcmllc1JlZhobLm5hbWVzLlF1ZXJpZXNFcmFzZVJlc3BvbnNlMrMBCglEYlNlcnZpY2USJQoDQWRkEhMubmFtZXMuRGJBZGRSZXF1ZXN0GgkubmFtZXMuRGISJQoDR2V0EhMubmFtZXMuRGJHZXRSZXF1ZXN0GgkubmFtZXMuRGISKQoFUGF0Y2gSFS5uYW1lcy5EYlBhdGNoUmVxdWVzdBoJLm5hbWVzLkRiEi0KBUVyYXNlEgwubmFtZXMuRGJSZWYaFi5uYW1lcy5EYkVyYXNlUmVzcG9uc2Uy6QEKD0RiQ2xpZW50U2VydmljZRIxCgNBZGQSGS5uYW1lcy5EYkNsaWVudEFkZFJlcXVlc3QaDy5uYW1lcy5EYkNsaWVudBIxCgNHZXQSGS5uYW1lcy5EYkNsaWVudEdldFJlcXVlc3QaDy5uYW1lcy5EYkNsaWVudBI1CgVQYXRjaBIbLm5hbWVzLkRiQ2xpZW50UGF0Y2hSZXF1ZXN0Gg8ubmFtZXMuRGJDbGllbnQSOQoFRXJhc2USEi5uYW1lcy5EYkNsaWVudFJlZhocLm5hbWVzLkRiQ2xpZW50RXJhc2VSZXNwb25zZTLyAQoQVGFibGVOYW1lU2VydmljZRIzCgNBZGQSGi5uYW1lcy5UYWJsZU5hbWVBZGRSZXF1ZXN0GhAubmFtZXMuVGFibGVOYW1lEjMKA0dldBIaLm5hbWVzLlRhYmxlTmFtZUdldFJlcXVlc3QaEC5uYW1lcy5UYWJsZU5hbWUSNwoFUGF0Y2gSHC5uYW1lcy5UYWJsZU5hbWVQYXRjaFJlcXVlc3QaEC5uYW1lcy5UYWJsZU5hbWUSOwoFRXJhc2USEy5uYW1lcy5UYWJsZU5hbWVSZWYaHS5uYW1lcy5UYWJsZU5hbWVFcmFzZVJlc3BvbnNlMo0CChNUYWJsZVNlcnZpY2VTZXJ2aWNlEjkKA0FkZBIdLm5hbWVzLlRhYmxlU2VydmljZUFkZFJlcXVlc3QaEy5uYW1lcy5UYWJsZVNlcnZpY2USOQoDR2V0Eh0ubmFtZXMuVGFibGVTZXJ2aWNlR2V0UmVxdWVzdBoTLm5hbWVzLlRhYmxlU2VydmljZRI9CgVQYXRjaBIfLm5hbWVzLlRhYmxlU2VydmljZVBhdGNoUmVxdWVzdBoTLm5hbWVzLlRhYmxlU2VydmljZRJBCgVFcmFzZRIWLm5hbWVzLlRhYmxlU2VydmljZVJlZhogLm5hbWVzLlRhYmxlU2VydmljZUVyYXNlUmVzcG9uc2Uy8gEKEFRhYmxlQmFzZVNlcnZpY2USMwoDQWRkEhoubmFtZXMuVGFibGVCYXNlQWRkUmVxdWVzdBoQLm5hbWVzLlRhYmxlQmFzZRIzCgNHZXQSGi5uYW1lcy5UYWJsZUJhc2VHZXRSZXF1ZXN0GhAubmFtZXMuVGFibGVCYXNlEjcKBVBhdGNoEhwubmFtZXMuVGFibGVCYXNlUGF0Y2hSZXF1ZXN0GhAubmFtZXMuVGFibGVCYXNlEjsKBUVyYXNlEhMubmFtZXMuVGFibGVCYXNlUmVmGh0ubmFtZXMuVGFibGVCYXNlRXJhc2VSZXNwb25zZTLXAQoNU2NoZW1hU2VydmljZRItCgNBZGQSFy5uYW1lcy5TY2hlbWFBZGRSZXF1ZXN0Gg0ubmFtZXMuU2NoZW1hEi0KA0dldBIXLm5hbWVzLlNjaGVtYUdldFJlcXVlc3QaDS5uYW1lcy5TY2hlbWESMQoFUGF0Y2gSGS5uYW1lcy5TY2hlbWFQYXRjaFJlcXVlc3QaDS5uYW1lcy5TY2hlbWESNQoFRXJhc2USEC5uYW1lcy5TY2hlbWFSZWYaGi5uYW1lcy5TY2hlbWFFcmFzZVJlc3BvbnNlMsUBCgtEZXNjU2VydmljZRIpCgNBZGQSFS5uYW1lcy5EZXNjQWRkUmVxdWVzdBoLLm5hbWVzLkRlc2MSKQoDR2V0EhUubmFtZXMuRGVzY0dldFJlcXVlc3QaCy5uYW1lcy5EZXNjEi0KBVBhdGNoEhcubmFtZXMuRGVzY1BhdGNoUmVxdWVzdBoLLm5hbWVzLkRlc2MSMQoFRXJhc2USDi5uYW1lcy5EZXNjUmVmGhgubmFtZXMuRGVzY0VyYXNlUmVzcG9uc2UyvAEKCktleVNlcnZpY2USJwoDQWRkEhQubmFtZXMuS2V5QWRkUmVxdWVzdBoKLm5hbWVzLktleRInCgNHZXQSFC5uYW1lcy5LZXlHZXRSZXF1ZXN0GgoubmFtZXMuS2V5EisKBVBhdGNoEhYubmFtZXMuS2V5UGF0Y2hSZXF1ZXN0GgoubmFtZXMuS2V5Ei8KBUVyYXNlEg0ubmFtZXMuS2V5UmVmGhcubmFtZXMuS2V5RXJhc2VSZXNwb25zZTLFAQoLQ29kZVNlcnZpY2USKQoDQWRkEhUubmFtZXMuQ29kZUFkZFJlcXVlc3QaCy5uYW1lcy5Db2RlEikKA0dldBIVLm5hbWVzLkNvZGVHZXRSZXF1ZXN0GgsubmFtZXMuQ29kZRItCgVQYXRjaBIXLm5hbWVzLkNvZGVQYXRjaFJlcXVlc3QaCy5uYW1lcy5Db2RlEjEKBUVyYXNlEg4ubmFtZXMuQ29kZVJlZhoYLm5hbWVzLkNvZGVFcmFzZVJlc3BvbnNlMsUBCgtEYk9mU2VydmljZRIpCgNBZGQSFS5uYW1lcy5EYk9mQWRkUmVxdWVzdBoLLm5hbWVzLkRiT2YSKQoDR2V0EhUubmFtZXMuRGJPZkdldFJlcXVlc3QaCy5uYW1lcy5EYk9mEi0KBVBhdGNoEhcubmFtZXMuRGJPZlBhdGNoUmVxdWVzdBoLLm5hbWVzLkRiT2YSMQoFRXJhc2USDi5uYW1lcy5EYk9mUmVmGhgubmFtZXMuRGJPZkVyYXNlUmVzcG9uc2Uy6QEKD0VudGl0eU9mU2VydmljZRIxCgNBZGQSGS5uYW1lcy5FbnRpdHlPZkFkZFJlcXVlc3QaDy5uYW1lcy5FbnRpdHlPZhIxCgNHZXQSGS5uYW1lcy5FbnRpdHlPZkdldFJlcXVlc3QaDy5uYW1lcy5FbnRpdHlPZhI1CgVQYXRjaBIbLm5hbWVzLkVudGl0eU9mUGF0Y2hSZXF1ZXN0Gg8ubmFtZXMuRW50aXR5T2YSOQoFRXJhc2USEi5uYW1lcy5FbnRpdHlPZlJlZhocLm5hbWVzLkVudGl0eU9mRXJhc2VSZXNwb25zZTLgAQoOVmFsdWVPZlNlcnZpY2USLwoDQWRkEhgubmFtZXMuVmFsdWVPZkFkZFJlcXVlc3QaDi5uYW1lcy5WYWx1ZU9mEi8KA0dldBIYLm5hbWVzLlZhbHVlT2ZHZXRSZXF1ZXN0Gg4ubmFtZXMuVmFsdWVPZhIzCgVQYXRjaBIaLm5hbWVzLlZhbHVlT2ZQYXRjaFJlcXVlc3QaDi5uYW1lcy5WYWx1ZU9mEjcKBUVyYXNlEhEubmFtZXMuVmFsdWVPZlJlZhobLm5hbWVzLlZhbHVlT2ZFcmFzZVJlc3BvbnNlMrECChdNZXNzYWdlSW5pdFNoYXBlU2VydmljZRJBCgNBZGQSIS5uYW1lcy5NZXNzYWdlSW5pdFNoYXBlQWRkUmVxdWVzdBoXLm5hbWVzLk1lc3NhZ2VJbml0U2hhcGUSQQoDR2V0EiEubmFtZXMuTWVzc2FnZUluaXRTaGFwZUdldFJlcXVlc3QaFy5uYW1lcy5NZXNzYWdlSW5pdFNoYXBlEkUKBVBhdGNoEiMubmFtZXMuTWVzc2FnZUluaXRTaGFwZVBhdGNoUmVxdWVzdBoXLm5hbWVzLk1lc3NhZ2VJbml0U2hhcGUSSQoFRXJhc2USGi5uYW1lcy5NZXNzYWdlSW5pdFNoYXBlUmVmGiQubmFtZXMuTWVzc2FnZUluaXRTaGFwZUVyYXNlUmVzcG9uc2Uy4AEKDlByb21pc2VTZXJ2aWNlEi8KA0FkZBIYLm5hbWVzLlByb21pc2VBZGRSZXF1ZXN0Gg4ubmFtZXMuUHJvbWlzZRIvCgNHZXQSGC5uYW1lcy5Qcm9taXNlR2V0UmVxdWVzdBoOLm5hbWVzLlByb21pc2USMwoFUGF0Y2gSGi5uYW1lcy5Qcm9taXNlUGF0Y2hSZXF1ZXN0Gg4ubmFtZXMuUHJvbWlzZRI3CgVFcmFzZRIRLm5hbWVzLlByb21pc2VSZWYaGy5uYW1lcy5Qcm9taXNlRXJhc2VSZXNwb25zZTLXAQoNT2JqZWN0U2VydmljZRItCgNBZGQSFy5uYW1lcy5PYmplY3RBZGRSZXF1ZXN0Gg0ubmFtZXMuT2JqZWN0Ei0KA0dldBIXLm5hbWVzLk9iamVjdEdldFJlcXVlc3QaDS5uYW1lcy5PYmplY3QSMQoFUGF0Y2gSGS5uYW1lcy5PYmplY3RQYXRjaFJlcXVlc3QaDS5uYW1lcy5PYmplY3QSNQoFRXJhc2USEC5uYW1lcy5PYmplY3RSZWYaGi5uYW1lcy5PYmplY3RFcmFzZVJlc3BvbnNlMuABCg5QYXJ0aWFsU2VydmljZRIvCgNBZGQSGC5uYW1lcy5QYXJ0aWFsQWRkUmVxdWVzdBoOLm5hbWVzLlBhcnRpYWwSLwoDR2V0EhgubmFtZXMuUGFydGlhbEdldFJlcXVlc3QaDi5uYW1lcy5QYXJ0aWFsEjMKBVBhdGNoEhoubmFtZXMuUGFydGlhbFBhdGNoUmVxdWVzdBoOLm5hbWVzLlBhcnRpYWwSNwoFRXJhc2USES5uYW1lcy5QYXJ0aWFsUmVmGhsubmFtZXMuUGFydGlhbEVyYXNlUmVzcG9uc2VCOlo4Z2l0aHViLmNvbS9wcm90b2J1Zi1vcm0vcHJvdG9jLWdlbi1vcm0tdHMvaW50ZXJuYWwvbmFtZXNiCGVkaXRpb25zcOgH", [file_names_names, file_orm]);
 
 /**
  * @generated from message names.ClassAddRequest
@@ -971,6 +971,1910 @@ export const QueriesEraseResponseSchema: GenMessage<QueriesEraseResponse> = /*@_
   messageDesc(file_names_names_svc_g, 47);
 
 /**
+ * @generated from message names.DbAddRequest
+ */
+export type DbAddRequest = Message<"names.DbAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.DbAddRequest.
+ * Use `create(DbAddRequestSchema)` to create a new message.
+ */
+export const DbAddRequestSchema: GenMessage<DbAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 48);
+
+/**
+ * @generated from message names.DbRef
+ */
+export type DbRef = Message<"names.DbRef"> & {
+  /**
+   * @generated from oneof names.DbRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.DbRef.
+ * Use `create(DbRefSchema)` to create a new message.
+ */
+export const DbRefSchema: GenMessage<DbRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 49);
+
+/**
+ * @generated from message names.DbSelect
+ */
+export type DbSelect = Message<"names.DbSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.DbSelect.
+ * Use `create(DbSelectSchema)` to create a new message.
+ */
+export const DbSelectSchema: GenMessage<DbSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 50);
+
+/**
+ * @generated from message names.DbGetRequest
+ */
+export type DbGetRequest = Message<"names.DbGetRequest"> & {
+  /**
+   * @generated from field: names.DbRef ref = 1;
+   */
+  ref?: DbRef;
+
+  /**
+   * @generated from field: names.DbSelect select = 2;
+   */
+  select?: DbSelect;
+};
+
+/**
+ * Describes the message names.DbGetRequest.
+ * Use `create(DbGetRequestSchema)` to create a new message.
+ */
+export const DbGetRequestSchema: GenMessage<DbGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 51);
+
+/**
+ * @generated from message names.DbPatchRequest
+ */
+export type DbPatchRequest = Message<"names.DbPatchRequest"> & {
+  /**
+   * @generated from field: names.DbRef ref = 1;
+   */
+  ref?: DbRef;
+};
+
+/**
+ * Describes the message names.DbPatchRequest.
+ * Use `create(DbPatchRequestSchema)` to create a new message.
+ */
+export const DbPatchRequestSchema: GenMessage<DbPatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 52);
+
+/**
+ * @generated from message names.DbEraseResponse
+ */
+export type DbEraseResponse = Message<"names.DbEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.DbEraseResponse.
+ * Use `create(DbEraseResponseSchema)` to create a new message.
+ */
+export const DbEraseResponseSchema: GenMessage<DbEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 53);
+
+/**
+ * @generated from message names.DbClientAddRequest
+ */
+export type DbClientAddRequest = Message<"names.DbClientAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.DbClientAddRequest.
+ * Use `create(DbClientAddRequestSchema)` to create a new message.
+ */
+export const DbClientAddRequestSchema: GenMessage<DbClientAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 54);
+
+/**
+ * @generated from message names.DbClientRef
+ */
+export type DbClientRef = Message<"names.DbClientRef"> & {
+  /**
+   * @generated from oneof names.DbClientRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.DbClientRef.
+ * Use `create(DbClientRefSchema)` to create a new message.
+ */
+export const DbClientRefSchema: GenMessage<DbClientRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 55);
+
+/**
+ * @generated from message names.DbClientSelect
+ */
+export type DbClientSelect = Message<"names.DbClientSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.DbClientSelect.
+ * Use `create(DbClientSelectSchema)` to create a new message.
+ */
+export const DbClientSelectSchema: GenMessage<DbClientSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 56);
+
+/**
+ * @generated from message names.DbClientGetRequest
+ */
+export type DbClientGetRequest = Message<"names.DbClientGetRequest"> & {
+  /**
+   * @generated from field: names.DbClientRef ref = 1;
+   */
+  ref?: DbClientRef;
+
+  /**
+   * @generated from field: names.DbClientSelect select = 2;
+   */
+  select?: DbClientSelect;
+};
+
+/**
+ * Describes the message names.DbClientGetRequest.
+ * Use `create(DbClientGetRequestSchema)` to create a new message.
+ */
+export const DbClientGetRequestSchema: GenMessage<DbClientGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 57);
+
+/**
+ * @generated from message names.DbClientPatchRequest
+ */
+export type DbClientPatchRequest = Message<"names.DbClientPatchRequest"> & {
+  /**
+   * @generated from field: names.DbClientRef ref = 1;
+   */
+  ref?: DbClientRef;
+};
+
+/**
+ * Describes the message names.DbClientPatchRequest.
+ * Use `create(DbClientPatchRequestSchema)` to create a new message.
+ */
+export const DbClientPatchRequestSchema: GenMessage<DbClientPatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 58);
+
+/**
+ * @generated from message names.DbClientEraseResponse
+ */
+export type DbClientEraseResponse = Message<"names.DbClientEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.DbClientEraseResponse.
+ * Use `create(DbClientEraseResponseSchema)` to create a new message.
+ */
+export const DbClientEraseResponseSchema: GenMessage<DbClientEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 59);
+
+/**
+ * @generated from message names.TableNameAddRequest
+ */
+export type TableNameAddRequest = Message<"names.TableNameAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.TableNameAddRequest.
+ * Use `create(TableNameAddRequestSchema)` to create a new message.
+ */
+export const TableNameAddRequestSchema: GenMessage<TableNameAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 60);
+
+/**
+ * @generated from message names.TableNameRef
+ */
+export type TableNameRef = Message<"names.TableNameRef"> & {
+  /**
+   * @generated from oneof names.TableNameRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.TableNameRef.
+ * Use `create(TableNameRefSchema)` to create a new message.
+ */
+export const TableNameRefSchema: GenMessage<TableNameRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 61);
+
+/**
+ * @generated from message names.TableNameSelect
+ */
+export type TableNameSelect = Message<"names.TableNameSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.TableNameSelect.
+ * Use `create(TableNameSelectSchema)` to create a new message.
+ */
+export const TableNameSelectSchema: GenMessage<TableNameSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 62);
+
+/**
+ * @generated from message names.TableNameGetRequest
+ */
+export type TableNameGetRequest = Message<"names.TableNameGetRequest"> & {
+  /**
+   * @generated from field: names.TableNameRef ref = 1;
+   */
+  ref?: TableNameRef;
+
+  /**
+   * @generated from field: names.TableNameSelect select = 2;
+   */
+  select?: TableNameSelect;
+};
+
+/**
+ * Describes the message names.TableNameGetRequest.
+ * Use `create(TableNameGetRequestSchema)` to create a new message.
+ */
+export const TableNameGetRequestSchema: GenMessage<TableNameGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 63);
+
+/**
+ * @generated from message names.TableNamePatchRequest
+ */
+export type TableNamePatchRequest = Message<"names.TableNamePatchRequest"> & {
+  /**
+   * @generated from field: names.TableNameRef ref = 1;
+   */
+  ref?: TableNameRef;
+};
+
+/**
+ * Describes the message names.TableNamePatchRequest.
+ * Use `create(TableNamePatchRequestSchema)` to create a new message.
+ */
+export const TableNamePatchRequestSchema: GenMessage<TableNamePatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 64);
+
+/**
+ * @generated from message names.TableNameEraseResponse
+ */
+export type TableNameEraseResponse = Message<"names.TableNameEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.TableNameEraseResponse.
+ * Use `create(TableNameEraseResponseSchema)` to create a new message.
+ */
+export const TableNameEraseResponseSchema: GenMessage<TableNameEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 65);
+
+/**
+ * @generated from message names.TableServiceAddRequest
+ */
+export type TableServiceAddRequest = Message<"names.TableServiceAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.TableServiceAddRequest.
+ * Use `create(TableServiceAddRequestSchema)` to create a new message.
+ */
+export const TableServiceAddRequestSchema: GenMessage<TableServiceAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 66);
+
+/**
+ * @generated from message names.TableServiceRef
+ */
+export type TableServiceRef = Message<"names.TableServiceRef"> & {
+  /**
+   * @generated from oneof names.TableServiceRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.TableServiceRef.
+ * Use `create(TableServiceRefSchema)` to create a new message.
+ */
+export const TableServiceRefSchema: GenMessage<TableServiceRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 67);
+
+/**
+ * @generated from message names.TableServiceSelect
+ */
+export type TableServiceSelect = Message<"names.TableServiceSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.TableServiceSelect.
+ * Use `create(TableServiceSelectSchema)` to create a new message.
+ */
+export const TableServiceSelectSchema: GenMessage<TableServiceSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 68);
+
+/**
+ * @generated from message names.TableServiceGetRequest
+ */
+export type TableServiceGetRequest = Message<"names.TableServiceGetRequest"> & {
+  /**
+   * @generated from field: names.TableServiceRef ref = 1;
+   */
+  ref?: TableServiceRef;
+
+  /**
+   * @generated from field: names.TableServiceSelect select = 2;
+   */
+  select?: TableServiceSelect;
+};
+
+/**
+ * Describes the message names.TableServiceGetRequest.
+ * Use `create(TableServiceGetRequestSchema)` to create a new message.
+ */
+export const TableServiceGetRequestSchema: GenMessage<TableServiceGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 69);
+
+/**
+ * @generated from message names.TableServicePatchRequest
+ */
+export type TableServicePatchRequest = Message<"names.TableServicePatchRequest"> & {
+  /**
+   * @generated from field: names.TableServiceRef ref = 1;
+   */
+  ref?: TableServiceRef;
+};
+
+/**
+ * Describes the message names.TableServicePatchRequest.
+ * Use `create(TableServicePatchRequestSchema)` to create a new message.
+ */
+export const TableServicePatchRequestSchema: GenMessage<TableServicePatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 70);
+
+/**
+ * @generated from message names.TableServiceEraseResponse
+ */
+export type TableServiceEraseResponse = Message<"names.TableServiceEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.TableServiceEraseResponse.
+ * Use `create(TableServiceEraseResponseSchema)` to create a new message.
+ */
+export const TableServiceEraseResponseSchema: GenMessage<TableServiceEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 71);
+
+/**
+ * @generated from message names.TableBaseAddRequest
+ */
+export type TableBaseAddRequest = Message<"names.TableBaseAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.TableBaseAddRequest.
+ * Use `create(TableBaseAddRequestSchema)` to create a new message.
+ */
+export const TableBaseAddRequestSchema: GenMessage<TableBaseAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 72);
+
+/**
+ * @generated from message names.TableBaseRef
+ */
+export type TableBaseRef = Message<"names.TableBaseRef"> & {
+  /**
+   * @generated from oneof names.TableBaseRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.TableBaseRef.
+ * Use `create(TableBaseRefSchema)` to create a new message.
+ */
+export const TableBaseRefSchema: GenMessage<TableBaseRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 73);
+
+/**
+ * @generated from message names.TableBaseSelect
+ */
+export type TableBaseSelect = Message<"names.TableBaseSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.TableBaseSelect.
+ * Use `create(TableBaseSelectSchema)` to create a new message.
+ */
+export const TableBaseSelectSchema: GenMessage<TableBaseSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 74);
+
+/**
+ * @generated from message names.TableBaseGetRequest
+ */
+export type TableBaseGetRequest = Message<"names.TableBaseGetRequest"> & {
+  /**
+   * @generated from field: names.TableBaseRef ref = 1;
+   */
+  ref?: TableBaseRef;
+
+  /**
+   * @generated from field: names.TableBaseSelect select = 2;
+   */
+  select?: TableBaseSelect;
+};
+
+/**
+ * Describes the message names.TableBaseGetRequest.
+ * Use `create(TableBaseGetRequestSchema)` to create a new message.
+ */
+export const TableBaseGetRequestSchema: GenMessage<TableBaseGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 75);
+
+/**
+ * @generated from message names.TableBasePatchRequest
+ */
+export type TableBasePatchRequest = Message<"names.TableBasePatchRequest"> & {
+  /**
+   * @generated from field: names.TableBaseRef ref = 1;
+   */
+  ref?: TableBaseRef;
+};
+
+/**
+ * Describes the message names.TableBasePatchRequest.
+ * Use `create(TableBasePatchRequestSchema)` to create a new message.
+ */
+export const TableBasePatchRequestSchema: GenMessage<TableBasePatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 76);
+
+/**
+ * @generated from message names.TableBaseEraseResponse
+ */
+export type TableBaseEraseResponse = Message<"names.TableBaseEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.TableBaseEraseResponse.
+ * Use `create(TableBaseEraseResponseSchema)` to create a new message.
+ */
+export const TableBaseEraseResponseSchema: GenMessage<TableBaseEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 77);
+
+/**
+ * @generated from message names.SchemaAddRequest
+ */
+export type SchemaAddRequest = Message<"names.SchemaAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.SchemaAddRequest.
+ * Use `create(SchemaAddRequestSchema)` to create a new message.
+ */
+export const SchemaAddRequestSchema: GenMessage<SchemaAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 78);
+
+/**
+ * @generated from message names.SchemaRef
+ */
+export type SchemaRef = Message<"names.SchemaRef"> & {
+  /**
+   * @generated from oneof names.SchemaRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.SchemaRef.
+ * Use `create(SchemaRefSchema)` to create a new message.
+ */
+export const SchemaRefSchema: GenMessage<SchemaRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 79);
+
+/**
+ * @generated from message names.SchemaSelect
+ */
+export type SchemaSelect = Message<"names.SchemaSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.SchemaSelect.
+ * Use `create(SchemaSelectSchema)` to create a new message.
+ */
+export const SchemaSelectSchema: GenMessage<SchemaSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 80);
+
+/**
+ * @generated from message names.SchemaGetRequest
+ */
+export type SchemaGetRequest = Message<"names.SchemaGetRequest"> & {
+  /**
+   * @generated from field: names.SchemaRef ref = 1;
+   */
+  ref?: SchemaRef;
+
+  /**
+   * @generated from field: names.SchemaSelect select = 2;
+   */
+  select?: SchemaSelect;
+};
+
+/**
+ * Describes the message names.SchemaGetRequest.
+ * Use `create(SchemaGetRequestSchema)` to create a new message.
+ */
+export const SchemaGetRequestSchema: GenMessage<SchemaGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 81);
+
+/**
+ * @generated from message names.SchemaPatchRequest
+ */
+export type SchemaPatchRequest = Message<"names.SchemaPatchRequest"> & {
+  /**
+   * @generated from field: names.SchemaRef ref = 1;
+   */
+  ref?: SchemaRef;
+};
+
+/**
+ * Describes the message names.SchemaPatchRequest.
+ * Use `create(SchemaPatchRequestSchema)` to create a new message.
+ */
+export const SchemaPatchRequestSchema: GenMessage<SchemaPatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 82);
+
+/**
+ * @generated from message names.SchemaEraseResponse
+ */
+export type SchemaEraseResponse = Message<"names.SchemaEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.SchemaEraseResponse.
+ * Use `create(SchemaEraseResponseSchema)` to create a new message.
+ */
+export const SchemaEraseResponseSchema: GenMessage<SchemaEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 83);
+
+/**
+ * @generated from message names.DescAddRequest
+ */
+export type DescAddRequest = Message<"names.DescAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.DescAddRequest.
+ * Use `create(DescAddRequestSchema)` to create a new message.
+ */
+export const DescAddRequestSchema: GenMessage<DescAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 84);
+
+/**
+ * @generated from message names.DescRef
+ */
+export type DescRef = Message<"names.DescRef"> & {
+  /**
+   * @generated from oneof names.DescRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.DescRef.
+ * Use `create(DescRefSchema)` to create a new message.
+ */
+export const DescRefSchema: GenMessage<DescRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 85);
+
+/**
+ * @generated from message names.DescSelect
+ */
+export type DescSelect = Message<"names.DescSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.DescSelect.
+ * Use `create(DescSelectSchema)` to create a new message.
+ */
+export const DescSelectSchema: GenMessage<DescSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 86);
+
+/**
+ * @generated from message names.DescGetRequest
+ */
+export type DescGetRequest = Message<"names.DescGetRequest"> & {
+  /**
+   * @generated from field: names.DescRef ref = 1;
+   */
+  ref?: DescRef;
+
+  /**
+   * @generated from field: names.DescSelect select = 2;
+   */
+  select?: DescSelect;
+};
+
+/**
+ * Describes the message names.DescGetRequest.
+ * Use `create(DescGetRequestSchema)` to create a new message.
+ */
+export const DescGetRequestSchema: GenMessage<DescGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 87);
+
+/**
+ * @generated from message names.DescPatchRequest
+ */
+export type DescPatchRequest = Message<"names.DescPatchRequest"> & {
+  /**
+   * @generated from field: names.DescRef ref = 1;
+   */
+  ref?: DescRef;
+};
+
+/**
+ * Describes the message names.DescPatchRequest.
+ * Use `create(DescPatchRequestSchema)` to create a new message.
+ */
+export const DescPatchRequestSchema: GenMessage<DescPatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 88);
+
+/**
+ * @generated from message names.DescEraseResponse
+ */
+export type DescEraseResponse = Message<"names.DescEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.DescEraseResponse.
+ * Use `create(DescEraseResponseSchema)` to create a new message.
+ */
+export const DescEraseResponseSchema: GenMessage<DescEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 89);
+
+/**
+ * @generated from message names.KeyAddRequest
+ */
+export type KeyAddRequest = Message<"names.KeyAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.KeyAddRequest.
+ * Use `create(KeyAddRequestSchema)` to create a new message.
+ */
+export const KeyAddRequestSchema: GenMessage<KeyAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 90);
+
+/**
+ * @generated from message names.KeyRef
+ */
+export type KeyRef = Message<"names.KeyRef"> & {
+  /**
+   * @generated from oneof names.KeyRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.KeyRef.
+ * Use `create(KeyRefSchema)` to create a new message.
+ */
+export const KeyRefSchema: GenMessage<KeyRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 91);
+
+/**
+ * @generated from message names.KeySelect
+ */
+export type KeySelect = Message<"names.KeySelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.KeySelect.
+ * Use `create(KeySelectSchema)` to create a new message.
+ */
+export const KeySelectSchema: GenMessage<KeySelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 92);
+
+/**
+ * @generated from message names.KeyGetRequest
+ */
+export type KeyGetRequest = Message<"names.KeyGetRequest"> & {
+  /**
+   * @generated from field: names.KeyRef ref = 1;
+   */
+  ref?: KeyRef;
+
+  /**
+   * @generated from field: names.KeySelect select = 2;
+   */
+  select?: KeySelect;
+};
+
+/**
+ * Describes the message names.KeyGetRequest.
+ * Use `create(KeyGetRequestSchema)` to create a new message.
+ */
+export const KeyGetRequestSchema: GenMessage<KeyGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 93);
+
+/**
+ * @generated from message names.KeyPatchRequest
+ */
+export type KeyPatchRequest = Message<"names.KeyPatchRequest"> & {
+  /**
+   * @generated from field: names.KeyRef ref = 1;
+   */
+  ref?: KeyRef;
+};
+
+/**
+ * Describes the message names.KeyPatchRequest.
+ * Use `create(KeyPatchRequestSchema)` to create a new message.
+ */
+export const KeyPatchRequestSchema: GenMessage<KeyPatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 94);
+
+/**
+ * @generated from message names.KeyEraseResponse
+ */
+export type KeyEraseResponse = Message<"names.KeyEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.KeyEraseResponse.
+ * Use `create(KeyEraseResponseSchema)` to create a new message.
+ */
+export const KeyEraseResponseSchema: GenMessage<KeyEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 95);
+
+/**
+ * @generated from message names.CodeAddRequest
+ */
+export type CodeAddRequest = Message<"names.CodeAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.CodeAddRequest.
+ * Use `create(CodeAddRequestSchema)` to create a new message.
+ */
+export const CodeAddRequestSchema: GenMessage<CodeAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 96);
+
+/**
+ * @generated from message names.CodeRef
+ */
+export type CodeRef = Message<"names.CodeRef"> & {
+  /**
+   * @generated from oneof names.CodeRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.CodeRef.
+ * Use `create(CodeRefSchema)` to create a new message.
+ */
+export const CodeRefSchema: GenMessage<CodeRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 97);
+
+/**
+ * @generated from message names.CodeSelect
+ */
+export type CodeSelect = Message<"names.CodeSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.CodeSelect.
+ * Use `create(CodeSelectSchema)` to create a new message.
+ */
+export const CodeSelectSchema: GenMessage<CodeSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 98);
+
+/**
+ * @generated from message names.CodeGetRequest
+ */
+export type CodeGetRequest = Message<"names.CodeGetRequest"> & {
+  /**
+   * @generated from field: names.CodeRef ref = 1;
+   */
+  ref?: CodeRef;
+
+  /**
+   * @generated from field: names.CodeSelect select = 2;
+   */
+  select?: CodeSelect;
+};
+
+/**
+ * Describes the message names.CodeGetRequest.
+ * Use `create(CodeGetRequestSchema)` to create a new message.
+ */
+export const CodeGetRequestSchema: GenMessage<CodeGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 99);
+
+/**
+ * @generated from message names.CodePatchRequest
+ */
+export type CodePatchRequest = Message<"names.CodePatchRequest"> & {
+  /**
+   * @generated from field: names.CodeRef ref = 1;
+   */
+  ref?: CodeRef;
+};
+
+/**
+ * Describes the message names.CodePatchRequest.
+ * Use `create(CodePatchRequestSchema)` to create a new message.
+ */
+export const CodePatchRequestSchema: GenMessage<CodePatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 100);
+
+/**
+ * @generated from message names.CodeEraseResponse
+ */
+export type CodeEraseResponse = Message<"names.CodeEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.CodeEraseResponse.
+ * Use `create(CodeEraseResponseSchema)` to create a new message.
+ */
+export const CodeEraseResponseSchema: GenMessage<CodeEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 101);
+
+/**
+ * @generated from message names.DbOfAddRequest
+ */
+export type DbOfAddRequest = Message<"names.DbOfAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.DbOfAddRequest.
+ * Use `create(DbOfAddRequestSchema)` to create a new message.
+ */
+export const DbOfAddRequestSchema: GenMessage<DbOfAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 102);
+
+/**
+ * @generated from message names.DbOfRef
+ */
+export type DbOfRef = Message<"names.DbOfRef"> & {
+  /**
+   * @generated from oneof names.DbOfRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.DbOfRef.
+ * Use `create(DbOfRefSchema)` to create a new message.
+ */
+export const DbOfRefSchema: GenMessage<DbOfRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 103);
+
+/**
+ * @generated from message names.DbOfSelect
+ */
+export type DbOfSelect = Message<"names.DbOfSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.DbOfSelect.
+ * Use `create(DbOfSelectSchema)` to create a new message.
+ */
+export const DbOfSelectSchema: GenMessage<DbOfSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 104);
+
+/**
+ * @generated from message names.DbOfGetRequest
+ */
+export type DbOfGetRequest = Message<"names.DbOfGetRequest"> & {
+  /**
+   * @generated from field: names.DbOfRef ref = 1;
+   */
+  ref?: DbOfRef;
+
+  /**
+   * @generated from field: names.DbOfSelect select = 2;
+   */
+  select?: DbOfSelect;
+};
+
+/**
+ * Describes the message names.DbOfGetRequest.
+ * Use `create(DbOfGetRequestSchema)` to create a new message.
+ */
+export const DbOfGetRequestSchema: GenMessage<DbOfGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 105);
+
+/**
+ * @generated from message names.DbOfPatchRequest
+ */
+export type DbOfPatchRequest = Message<"names.DbOfPatchRequest"> & {
+  /**
+   * @generated from field: names.DbOfRef ref = 1;
+   */
+  ref?: DbOfRef;
+};
+
+/**
+ * Describes the message names.DbOfPatchRequest.
+ * Use `create(DbOfPatchRequestSchema)` to create a new message.
+ */
+export const DbOfPatchRequestSchema: GenMessage<DbOfPatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 106);
+
+/**
+ * @generated from message names.DbOfEraseResponse
+ */
+export type DbOfEraseResponse = Message<"names.DbOfEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.DbOfEraseResponse.
+ * Use `create(DbOfEraseResponseSchema)` to create a new message.
+ */
+export const DbOfEraseResponseSchema: GenMessage<DbOfEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 107);
+
+/**
+ * @generated from message names.EntityOfAddRequest
+ */
+export type EntityOfAddRequest = Message<"names.EntityOfAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.EntityOfAddRequest.
+ * Use `create(EntityOfAddRequestSchema)` to create a new message.
+ */
+export const EntityOfAddRequestSchema: GenMessage<EntityOfAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 108);
+
+/**
+ * @generated from message names.EntityOfRef
+ */
+export type EntityOfRef = Message<"names.EntityOfRef"> & {
+  /**
+   * @generated from oneof names.EntityOfRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.EntityOfRef.
+ * Use `create(EntityOfRefSchema)` to create a new message.
+ */
+export const EntityOfRefSchema: GenMessage<EntityOfRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 109);
+
+/**
+ * @generated from message names.EntityOfSelect
+ */
+export type EntityOfSelect = Message<"names.EntityOfSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.EntityOfSelect.
+ * Use `create(EntityOfSelectSchema)` to create a new message.
+ */
+export const EntityOfSelectSchema: GenMessage<EntityOfSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 110);
+
+/**
+ * @generated from message names.EntityOfGetRequest
+ */
+export type EntityOfGetRequest = Message<"names.EntityOfGetRequest"> & {
+  /**
+   * @generated from field: names.EntityOfRef ref = 1;
+   */
+  ref?: EntityOfRef;
+
+  /**
+   * @generated from field: names.EntityOfSelect select = 2;
+   */
+  select?: EntityOfSelect;
+};
+
+/**
+ * Describes the message names.EntityOfGetRequest.
+ * Use `create(EntityOfGetRequestSchema)` to create a new message.
+ */
+export const EntityOfGetRequestSchema: GenMessage<EntityOfGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 111);
+
+/**
+ * @generated from message names.EntityOfPatchRequest
+ */
+export type EntityOfPatchRequest = Message<"names.EntityOfPatchRequest"> & {
+  /**
+   * @generated from field: names.EntityOfRef ref = 1;
+   */
+  ref?: EntityOfRef;
+};
+
+/**
+ * Describes the message names.EntityOfPatchRequest.
+ * Use `create(EntityOfPatchRequestSchema)` to create a new message.
+ */
+export const EntityOfPatchRequestSchema: GenMessage<EntityOfPatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 112);
+
+/**
+ * @generated from message names.EntityOfEraseResponse
+ */
+export type EntityOfEraseResponse = Message<"names.EntityOfEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.EntityOfEraseResponse.
+ * Use `create(EntityOfEraseResponseSchema)` to create a new message.
+ */
+export const EntityOfEraseResponseSchema: GenMessage<EntityOfEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 113);
+
+/**
+ * @generated from message names.ValueOfAddRequest
+ */
+export type ValueOfAddRequest = Message<"names.ValueOfAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.ValueOfAddRequest.
+ * Use `create(ValueOfAddRequestSchema)` to create a new message.
+ */
+export const ValueOfAddRequestSchema: GenMessage<ValueOfAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 114);
+
+/**
+ * @generated from message names.ValueOfRef
+ */
+export type ValueOfRef = Message<"names.ValueOfRef"> & {
+  /**
+   * @generated from oneof names.ValueOfRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.ValueOfRef.
+ * Use `create(ValueOfRefSchema)` to create a new message.
+ */
+export const ValueOfRefSchema: GenMessage<ValueOfRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 115);
+
+/**
+ * @generated from message names.ValueOfSelect
+ */
+export type ValueOfSelect = Message<"names.ValueOfSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.ValueOfSelect.
+ * Use `create(ValueOfSelectSchema)` to create a new message.
+ */
+export const ValueOfSelectSchema: GenMessage<ValueOfSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 116);
+
+/**
+ * @generated from message names.ValueOfGetRequest
+ */
+export type ValueOfGetRequest = Message<"names.ValueOfGetRequest"> & {
+  /**
+   * @generated from field: names.ValueOfRef ref = 1;
+   */
+  ref?: ValueOfRef;
+
+  /**
+   * @generated from field: names.ValueOfSelect select = 2;
+   */
+  select?: ValueOfSelect;
+};
+
+/**
+ * Describes the message names.ValueOfGetRequest.
+ * Use `create(ValueOfGetRequestSchema)` to create a new message.
+ */
+export const ValueOfGetRequestSchema: GenMessage<ValueOfGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 117);
+
+/**
+ * @generated from message names.ValueOfPatchRequest
+ */
+export type ValueOfPatchRequest = Message<"names.ValueOfPatchRequest"> & {
+  /**
+   * @generated from field: names.ValueOfRef ref = 1;
+   */
+  ref?: ValueOfRef;
+};
+
+/**
+ * Describes the message names.ValueOfPatchRequest.
+ * Use `create(ValueOfPatchRequestSchema)` to create a new message.
+ */
+export const ValueOfPatchRequestSchema: GenMessage<ValueOfPatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 118);
+
+/**
+ * @generated from message names.ValueOfEraseResponse
+ */
+export type ValueOfEraseResponse = Message<"names.ValueOfEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.ValueOfEraseResponse.
+ * Use `create(ValueOfEraseResponseSchema)` to create a new message.
+ */
+export const ValueOfEraseResponseSchema: GenMessage<ValueOfEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 119);
+
+/**
+ * @generated from message names.MessageInitShapeAddRequest
+ */
+export type MessageInitShapeAddRequest = Message<"names.MessageInitShapeAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.MessageInitShapeAddRequest.
+ * Use `create(MessageInitShapeAddRequestSchema)` to create a new message.
+ */
+export const MessageInitShapeAddRequestSchema: GenMessage<MessageInitShapeAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 120);
+
+/**
+ * @generated from message names.MessageInitShapeRef
+ */
+export type MessageInitShapeRef = Message<"names.MessageInitShapeRef"> & {
+  /**
+   * @generated from oneof names.MessageInitShapeRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.MessageInitShapeRef.
+ * Use `create(MessageInitShapeRefSchema)` to create a new message.
+ */
+export const MessageInitShapeRefSchema: GenMessage<MessageInitShapeRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 121);
+
+/**
+ * @generated from message names.MessageInitShapeSelect
+ */
+export type MessageInitShapeSelect = Message<"names.MessageInitShapeSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.MessageInitShapeSelect.
+ * Use `create(MessageInitShapeSelectSchema)` to create a new message.
+ */
+export const MessageInitShapeSelectSchema: GenMessage<MessageInitShapeSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 122);
+
+/**
+ * @generated from message names.MessageInitShapeGetRequest
+ */
+export type MessageInitShapeGetRequest = Message<"names.MessageInitShapeGetRequest"> & {
+  /**
+   * @generated from field: names.MessageInitShapeRef ref = 1;
+   */
+  ref?: MessageInitShapeRef;
+
+  /**
+   * @generated from field: names.MessageInitShapeSelect select = 2;
+   */
+  select?: MessageInitShapeSelect;
+};
+
+/**
+ * Describes the message names.MessageInitShapeGetRequest.
+ * Use `create(MessageInitShapeGetRequestSchema)` to create a new message.
+ */
+export const MessageInitShapeGetRequestSchema: GenMessage<MessageInitShapeGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 123);
+
+/**
+ * @generated from message names.MessageInitShapePatchRequest
+ */
+export type MessageInitShapePatchRequest = Message<"names.MessageInitShapePatchRequest"> & {
+  /**
+   * @generated from field: names.MessageInitShapeRef ref = 1;
+   */
+  ref?: MessageInitShapeRef;
+};
+
+/**
+ * Describes the message names.MessageInitShapePatchRequest.
+ * Use `create(MessageInitShapePatchRequestSchema)` to create a new message.
+ */
+export const MessageInitShapePatchRequestSchema: GenMessage<MessageInitShapePatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 124);
+
+/**
+ * @generated from message names.MessageInitShapeEraseResponse
+ */
+export type MessageInitShapeEraseResponse = Message<"names.MessageInitShapeEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.MessageInitShapeEraseResponse.
+ * Use `create(MessageInitShapeEraseResponseSchema)` to create a new message.
+ */
+export const MessageInitShapeEraseResponseSchema: GenMessage<MessageInitShapeEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 125);
+
+/**
+ * @generated from message names.PromiseAddRequest
+ */
+export type PromiseAddRequest = Message<"names.PromiseAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.PromiseAddRequest.
+ * Use `create(PromiseAddRequestSchema)` to create a new message.
+ */
+export const PromiseAddRequestSchema: GenMessage<PromiseAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 126);
+
+/**
+ * @generated from message names.PromiseRef
+ */
+export type PromiseRef = Message<"names.PromiseRef"> & {
+  /**
+   * @generated from oneof names.PromiseRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.PromiseRef.
+ * Use `create(PromiseRefSchema)` to create a new message.
+ */
+export const PromiseRefSchema: GenMessage<PromiseRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 127);
+
+/**
+ * @generated from message names.PromiseSelect
+ */
+export type PromiseSelect = Message<"names.PromiseSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.PromiseSelect.
+ * Use `create(PromiseSelectSchema)` to create a new message.
+ */
+export const PromiseSelectSchema: GenMessage<PromiseSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 128);
+
+/**
+ * @generated from message names.PromiseGetRequest
+ */
+export type PromiseGetRequest = Message<"names.PromiseGetRequest"> & {
+  /**
+   * @generated from field: names.PromiseRef ref = 1;
+   */
+  ref?: PromiseRef;
+
+  /**
+   * @generated from field: names.PromiseSelect select = 2;
+   */
+  select?: PromiseSelect;
+};
+
+/**
+ * Describes the message names.PromiseGetRequest.
+ * Use `create(PromiseGetRequestSchema)` to create a new message.
+ */
+export const PromiseGetRequestSchema: GenMessage<PromiseGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 129);
+
+/**
+ * @generated from message names.PromisePatchRequest
+ */
+export type PromisePatchRequest = Message<"names.PromisePatchRequest"> & {
+  /**
+   * @generated from field: names.PromiseRef ref = 1;
+   */
+  ref?: PromiseRef;
+};
+
+/**
+ * Describes the message names.PromisePatchRequest.
+ * Use `create(PromisePatchRequestSchema)` to create a new message.
+ */
+export const PromisePatchRequestSchema: GenMessage<PromisePatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 130);
+
+/**
+ * @generated from message names.PromiseEraseResponse
+ */
+export type PromiseEraseResponse = Message<"names.PromiseEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.PromiseEraseResponse.
+ * Use `create(PromiseEraseResponseSchema)` to create a new message.
+ */
+export const PromiseEraseResponseSchema: GenMessage<PromiseEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 131);
+
+/**
+ * @generated from message names.ObjectAddRequest
+ */
+export type ObjectAddRequest = Message<"names.ObjectAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.ObjectAddRequest.
+ * Use `create(ObjectAddRequestSchema)` to create a new message.
+ */
+export const ObjectAddRequestSchema: GenMessage<ObjectAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 132);
+
+/**
+ * @generated from message names.ObjectRef
+ */
+export type ObjectRef = Message<"names.ObjectRef"> & {
+  /**
+   * @generated from oneof names.ObjectRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.ObjectRef.
+ * Use `create(ObjectRefSchema)` to create a new message.
+ */
+export const ObjectRefSchema: GenMessage<ObjectRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 133);
+
+/**
+ * @generated from message names.ObjectSelect
+ */
+export type ObjectSelect = Message<"names.ObjectSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.ObjectSelect.
+ * Use `create(ObjectSelectSchema)` to create a new message.
+ */
+export const ObjectSelectSchema: GenMessage<ObjectSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 134);
+
+/**
+ * @generated from message names.ObjectGetRequest
+ */
+export type ObjectGetRequest = Message<"names.ObjectGetRequest"> & {
+  /**
+   * @generated from field: names.ObjectRef ref = 1;
+   */
+  ref?: ObjectRef;
+
+  /**
+   * @generated from field: names.ObjectSelect select = 2;
+   */
+  select?: ObjectSelect;
+};
+
+/**
+ * Describes the message names.ObjectGetRequest.
+ * Use `create(ObjectGetRequestSchema)` to create a new message.
+ */
+export const ObjectGetRequestSchema: GenMessage<ObjectGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 135);
+
+/**
+ * @generated from message names.ObjectPatchRequest
+ */
+export type ObjectPatchRequest = Message<"names.ObjectPatchRequest"> & {
+  /**
+   * @generated from field: names.ObjectRef ref = 1;
+   */
+  ref?: ObjectRef;
+};
+
+/**
+ * Describes the message names.ObjectPatchRequest.
+ * Use `create(ObjectPatchRequestSchema)` to create a new message.
+ */
+export const ObjectPatchRequestSchema: GenMessage<ObjectPatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 136);
+
+/**
+ * @generated from message names.ObjectEraseResponse
+ */
+export type ObjectEraseResponse = Message<"names.ObjectEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.ObjectEraseResponse.
+ * Use `create(ObjectEraseResponseSchema)` to create a new message.
+ */
+export const ObjectEraseResponseSchema: GenMessage<ObjectEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 137);
+
+/**
+ * @generated from message names.PartialAddRequest
+ */
+export type PartialAddRequest = Message<"names.PartialAddRequest"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.PartialAddRequest.
+ * Use `create(PartialAddRequestSchema)` to create a new message.
+ */
+export const PartialAddRequestSchema: GenMessage<PartialAddRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 138);
+
+/**
+ * @generated from message names.PartialRef
+ */
+export type PartialRef = Message<"names.PartialRef"> & {
+  /**
+   * @generated from oneof names.PartialRef.key
+   */
+  key: {
+    /**
+     * @generated from field: bytes id = 1;
+     */
+    value: Uint8Array;
+    case: "id";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message names.PartialRef.
+ * Use `create(PartialRefSchema)` to create a new message.
+ */
+export const PartialRefSchema: GenMessage<PartialRef> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 139);
+
+/**
+ * @generated from message names.PartialSelect
+ */
+export type PartialSelect = Message<"names.PartialSelect"> & {
+  /**
+   * @generated from field: bool all = 1;
+   */
+  all: boolean;
+};
+
+/**
+ * Describes the message names.PartialSelect.
+ * Use `create(PartialSelectSchema)` to create a new message.
+ */
+export const PartialSelectSchema: GenMessage<PartialSelect> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 140);
+
+/**
+ * @generated from message names.PartialGetRequest
+ */
+export type PartialGetRequest = Message<"names.PartialGetRequest"> & {
+  /**
+   * @generated from field: names.PartialRef ref = 1;
+   */
+  ref?: PartialRef;
+
+  /**
+   * @generated from field: names.PartialSelect select = 2;
+   */
+  select?: PartialSelect;
+};
+
+/**
+ * Describes the message names.PartialGetRequest.
+ * Use `create(PartialGetRequestSchema)` to create a new message.
+ */
+export const PartialGetRequestSchema: GenMessage<PartialGetRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 141);
+
+/**
+ * @generated from message names.PartialPatchRequest
+ */
+export type PartialPatchRequest = Message<"names.PartialPatchRequest"> & {
+  /**
+   * @generated from field: names.PartialRef ref = 1;
+   */
+  ref?: PartialRef;
+};
+
+/**
+ * Describes the message names.PartialPatchRequest.
+ * Use `create(PartialPatchRequestSchema)` to create a new message.
+ */
+export const PartialPatchRequestSchema: GenMessage<PartialPatchRequest> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 142);
+
+/**
+ * @generated from message names.PartialEraseResponse
+ */
+export type PartialEraseResponse = Message<"names.PartialEraseResponse"> & {
+  /**
+   * Erased is whether this call is the one that erased the row.
+   *
+   * False for a row that was already gone, was never there, or is out
+   * of this caller's reach -- which are one answer on purpose, and the
+   * reason the RPC does not fail instead.
+   *
+   * @generated from field: bool erased = 1;
+   */
+  erased: boolean;
+};
+
+/**
+ * Describes the message names.PartialEraseResponse.
+ * Use `create(PartialEraseResponseSchema)` to create a new message.
+ */
+export const PartialEraseResponseSchema: GenMessage<PartialEraseResponse> = /*@__PURE__*/
+  messageDesc(file_names_names_svc_g, 143);
+
+/**
  * @generated from service names.ClassService
  */
 export const ClassService: GenService<{
@@ -1345,4 +3249,756 @@ export const QueriesService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_names_names_svc_g, 7);
+
+/**
+ * @generated from service names.DbService
+ */
+export const DbService: GenService<{
+  /**
+   * Add creates a new Db
+   *
+   * @generated from rpc names.DbService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof DbAddRequestSchema;
+    output: typeof DbSchema;
+  },
+  /**
+   * Get retrieves a Db
+   *
+   * @generated from rpc names.DbService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof DbGetRequestSchema;
+    output: typeof DbSchema;
+  },
+  /**
+   * Patch updates an existing Db
+   *
+   * @generated from rpc names.DbService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof DbPatchRequestSchema;
+    output: typeof DbSchema;
+  },
+  /**
+   * Erase deletes a Db
+   *
+   * @generated from rpc names.DbService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof DbRefSchema;
+    output: typeof DbEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 8);
+
+/**
+ * @generated from service names.DbClientService
+ */
+export const DbClientService: GenService<{
+  /**
+   * Add creates a new DbClient
+   *
+   * @generated from rpc names.DbClientService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof DbClientAddRequestSchema;
+    output: typeof DbClientSchema;
+  },
+  /**
+   * Get retrieves a DbClient
+   *
+   * @generated from rpc names.DbClientService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof DbClientGetRequestSchema;
+    output: typeof DbClientSchema;
+  },
+  /**
+   * Patch updates an existing DbClient
+   *
+   * @generated from rpc names.DbClientService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof DbClientPatchRequestSchema;
+    output: typeof DbClientSchema;
+  },
+  /**
+   * Erase deletes a DbClient
+   *
+   * @generated from rpc names.DbClientService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof DbClientRefSchema;
+    output: typeof DbClientEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 9);
+
+/**
+ * @generated from service names.TableNameService
+ */
+export const TableNameService: GenService<{
+  /**
+   * Add creates a new TableName
+   *
+   * @generated from rpc names.TableNameService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof TableNameAddRequestSchema;
+    output: typeof TableNameSchema;
+  },
+  /**
+   * Get retrieves a TableName
+   *
+   * @generated from rpc names.TableNameService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof TableNameGetRequestSchema;
+    output: typeof TableNameSchema;
+  },
+  /**
+   * Patch updates an existing TableName
+   *
+   * @generated from rpc names.TableNameService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof TableNamePatchRequestSchema;
+    output: typeof TableNameSchema;
+  },
+  /**
+   * Erase deletes a TableName
+   *
+   * @generated from rpc names.TableNameService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof TableNameRefSchema;
+    output: typeof TableNameEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 10);
+
+/**
+ * @generated from service names.TableServiceService
+ */
+export const TableServiceService: GenService<{
+  /**
+   * Add creates a new TableService
+   *
+   * @generated from rpc names.TableServiceService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof TableServiceAddRequestSchema;
+    output: typeof TableServiceSchema;
+  },
+  /**
+   * Get retrieves a TableService
+   *
+   * @generated from rpc names.TableServiceService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof TableServiceGetRequestSchema;
+    output: typeof TableServiceSchema;
+  },
+  /**
+   * Patch updates an existing TableService
+   *
+   * @generated from rpc names.TableServiceService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof TableServicePatchRequestSchema;
+    output: typeof TableServiceSchema;
+  },
+  /**
+   * Erase deletes a TableService
+   *
+   * @generated from rpc names.TableServiceService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof TableServiceRefSchema;
+    output: typeof TableServiceEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 11);
+
+/**
+ * @generated from service names.TableBaseService
+ */
+export const TableBaseService: GenService<{
+  /**
+   * Add creates a new TableBase
+   *
+   * @generated from rpc names.TableBaseService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof TableBaseAddRequestSchema;
+    output: typeof TableBaseSchema;
+  },
+  /**
+   * Get retrieves a TableBase
+   *
+   * @generated from rpc names.TableBaseService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof TableBaseGetRequestSchema;
+    output: typeof TableBaseSchema;
+  },
+  /**
+   * Patch updates an existing TableBase
+   *
+   * @generated from rpc names.TableBaseService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof TableBasePatchRequestSchema;
+    output: typeof TableBaseSchema;
+  },
+  /**
+   * Erase deletes a TableBase
+   *
+   * @generated from rpc names.TableBaseService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof TableBaseRefSchema;
+    output: typeof TableBaseEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 12);
+
+/**
+ * @generated from service names.SchemaService
+ */
+export const SchemaService: GenService<{
+  /**
+   * Add creates a new Schema
+   *
+   * @generated from rpc names.SchemaService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof SchemaAddRequestSchema;
+    output: typeof SchemaSchema;
+  },
+  /**
+   * Get retrieves a Schema
+   *
+   * @generated from rpc names.SchemaService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof SchemaGetRequestSchema;
+    output: typeof SchemaSchema;
+  },
+  /**
+   * Patch updates an existing Schema
+   *
+   * @generated from rpc names.SchemaService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof SchemaPatchRequestSchema;
+    output: typeof SchemaSchema;
+  },
+  /**
+   * Erase deletes a Schema
+   *
+   * @generated from rpc names.SchemaService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof SchemaRefSchema;
+    output: typeof SchemaEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 13);
+
+/**
+ * @generated from service names.DescService
+ */
+export const DescService: GenService<{
+  /**
+   * Add creates a new Desc
+   *
+   * @generated from rpc names.DescService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof DescAddRequestSchema;
+    output: typeof DescSchema;
+  },
+  /**
+   * Get retrieves a Desc
+   *
+   * @generated from rpc names.DescService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof DescGetRequestSchema;
+    output: typeof DescSchema;
+  },
+  /**
+   * Patch updates an existing Desc
+   *
+   * @generated from rpc names.DescService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof DescPatchRequestSchema;
+    output: typeof DescSchema;
+  },
+  /**
+   * Erase deletes a Desc
+   *
+   * @generated from rpc names.DescService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof DescRefSchema;
+    output: typeof DescEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 14);
+
+/**
+ * @generated from service names.KeyService
+ */
+export const KeyService: GenService<{
+  /**
+   * Add creates a new Key
+   *
+   * @generated from rpc names.KeyService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof KeyAddRequestSchema;
+    output: typeof KeySchema;
+  },
+  /**
+   * Get retrieves a Key
+   *
+   * @generated from rpc names.KeyService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof KeyGetRequestSchema;
+    output: typeof KeySchema;
+  },
+  /**
+   * Patch updates an existing Key
+   *
+   * @generated from rpc names.KeyService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof KeyPatchRequestSchema;
+    output: typeof KeySchema;
+  },
+  /**
+   * Erase deletes a Key
+   *
+   * @generated from rpc names.KeyService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof KeyRefSchema;
+    output: typeof KeyEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 15);
+
+/**
+ * @generated from service names.CodeService
+ */
+export const CodeService: GenService<{
+  /**
+   * Add creates a new Code
+   *
+   * @generated from rpc names.CodeService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof CodeAddRequestSchema;
+    output: typeof CodeSchema;
+  },
+  /**
+   * Get retrieves a Code
+   *
+   * @generated from rpc names.CodeService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof CodeGetRequestSchema;
+    output: typeof CodeSchema;
+  },
+  /**
+   * Patch updates an existing Code
+   *
+   * @generated from rpc names.CodeService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof CodePatchRequestSchema;
+    output: typeof CodeSchema;
+  },
+  /**
+   * Erase deletes a Code
+   *
+   * @generated from rpc names.CodeService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof CodeRefSchema;
+    output: typeof CodeEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 16);
+
+/**
+ * @generated from service names.DbOfService
+ */
+export const DbOfService: GenService<{
+  /**
+   * Add creates a new DbOf
+   *
+   * @generated from rpc names.DbOfService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof DbOfAddRequestSchema;
+    output: typeof DbOfSchema;
+  },
+  /**
+   * Get retrieves a DbOf
+   *
+   * @generated from rpc names.DbOfService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof DbOfGetRequestSchema;
+    output: typeof DbOfSchema;
+  },
+  /**
+   * Patch updates an existing DbOf
+   *
+   * @generated from rpc names.DbOfService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof DbOfPatchRequestSchema;
+    output: typeof DbOfSchema;
+  },
+  /**
+   * Erase deletes a DbOf
+   *
+   * @generated from rpc names.DbOfService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof DbOfRefSchema;
+    output: typeof DbOfEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 17);
+
+/**
+ * @generated from service names.EntityOfService
+ */
+export const EntityOfService: GenService<{
+  /**
+   * Add creates a new EntityOf
+   *
+   * @generated from rpc names.EntityOfService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof EntityOfAddRequestSchema;
+    output: typeof EntityOfSchema;
+  },
+  /**
+   * Get retrieves a EntityOf
+   *
+   * @generated from rpc names.EntityOfService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof EntityOfGetRequestSchema;
+    output: typeof EntityOfSchema;
+  },
+  /**
+   * Patch updates an existing EntityOf
+   *
+   * @generated from rpc names.EntityOfService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof EntityOfPatchRequestSchema;
+    output: typeof EntityOfSchema;
+  },
+  /**
+   * Erase deletes a EntityOf
+   *
+   * @generated from rpc names.EntityOfService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof EntityOfRefSchema;
+    output: typeof EntityOfEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 18);
+
+/**
+ * @generated from service names.ValueOfService
+ */
+export const ValueOfService: GenService<{
+  /**
+   * Add creates a new ValueOf
+   *
+   * @generated from rpc names.ValueOfService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof ValueOfAddRequestSchema;
+    output: typeof ValueOfSchema;
+  },
+  /**
+   * Get retrieves a ValueOf
+   *
+   * @generated from rpc names.ValueOfService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof ValueOfGetRequestSchema;
+    output: typeof ValueOfSchema;
+  },
+  /**
+   * Patch updates an existing ValueOf
+   *
+   * @generated from rpc names.ValueOfService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof ValueOfPatchRequestSchema;
+    output: typeof ValueOfSchema;
+  },
+  /**
+   * Erase deletes a ValueOf
+   *
+   * @generated from rpc names.ValueOfService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof ValueOfRefSchema;
+    output: typeof ValueOfEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 19);
+
+/**
+ * @generated from service names.MessageInitShapeService
+ */
+export const MessageInitShapeService: GenService<{
+  /**
+   * Add creates a new MessageInitShape
+   *
+   * @generated from rpc names.MessageInitShapeService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof MessageInitShapeAddRequestSchema;
+    output: typeof MessageInitShapeSchema;
+  },
+  /**
+   * Get retrieves a MessageInitShape
+   *
+   * @generated from rpc names.MessageInitShapeService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof MessageInitShapeGetRequestSchema;
+    output: typeof MessageInitShapeSchema;
+  },
+  /**
+   * Patch updates an existing MessageInitShape
+   *
+   * @generated from rpc names.MessageInitShapeService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof MessageInitShapePatchRequestSchema;
+    output: typeof MessageInitShapeSchema;
+  },
+  /**
+   * Erase deletes a MessageInitShape
+   *
+   * @generated from rpc names.MessageInitShapeService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof MessageInitShapeRefSchema;
+    output: typeof MessageInitShapeEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 20);
+
+/**
+ * @generated from service names.PromiseService
+ */
+export const PromiseService: GenService<{
+  /**
+   * Add creates a new Promise
+   *
+   * @generated from rpc names.PromiseService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof PromiseAddRequestSchema;
+    output: typeof PromiseSchema;
+  },
+  /**
+   * Get retrieves a Promise
+   *
+   * @generated from rpc names.PromiseService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof PromiseGetRequestSchema;
+    output: typeof PromiseSchema;
+  },
+  /**
+   * Patch updates an existing Promise
+   *
+   * @generated from rpc names.PromiseService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof PromisePatchRequestSchema;
+    output: typeof PromiseSchema;
+  },
+  /**
+   * Erase deletes a Promise
+   *
+   * @generated from rpc names.PromiseService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof PromiseRefSchema;
+    output: typeof PromiseEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 21);
+
+/**
+ * @generated from service names.ObjectService
+ */
+export const ObjectService: GenService<{
+  /**
+   * Add creates a new Object
+   *
+   * @generated from rpc names.ObjectService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof ObjectAddRequestSchema;
+    output: typeof ObjectSchema;
+  },
+  /**
+   * Get retrieves a Object
+   *
+   * @generated from rpc names.ObjectService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof ObjectGetRequestSchema;
+    output: typeof ObjectSchema;
+  },
+  /**
+   * Patch updates an existing Object
+   *
+   * @generated from rpc names.ObjectService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof ObjectPatchRequestSchema;
+    output: typeof ObjectSchema;
+  },
+  /**
+   * Erase deletes a Object
+   *
+   * @generated from rpc names.ObjectService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof ObjectRefSchema;
+    output: typeof ObjectEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 22);
+
+/**
+ * @generated from service names.PartialService
+ */
+export const PartialService: GenService<{
+  /**
+   * Add creates a new Partial
+   *
+   * @generated from rpc names.PartialService.Add
+   */
+  add: {
+    methodKind: "unary";
+    input: typeof PartialAddRequestSchema;
+    output: typeof PartialSchema;
+  },
+  /**
+   * Get retrieves a Partial
+   *
+   * @generated from rpc names.PartialService.Get
+   */
+  get: {
+    methodKind: "unary";
+    input: typeof PartialGetRequestSchema;
+    output: typeof PartialSchema;
+  },
+  /**
+   * Patch updates an existing Partial
+   *
+   * @generated from rpc names.PartialService.Patch
+   */
+  patch: {
+    methodKind: "unary";
+    input: typeof PartialPatchRequestSchema;
+    output: typeof PartialSchema;
+  },
+  /**
+   * Erase deletes a Partial
+   *
+   * @generated from rpc names.PartialService.Erase
+   */
+  erase: {
+    methodKind: "unary";
+    input: typeof PartialRefSchema;
+    output: typeof PartialEraseResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_names_names_svc_g, 23);
 

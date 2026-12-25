@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file names/names.proto.
  */
 export const file_names_names: GenFile = /*@__PURE__*/
-  fileDesc("ChFuYW1lcy9uYW1lcy5wcm90bxIFbmFtZXMiNAoFQ2xhc3MSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiNgoHRGVmYXVsdBIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQA6Esr8FQ4SDIIBAIoBAJIBAJoBACI1CgZEZWxldGUSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiNwoIRnVuY3Rpb24SFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiNAoFQXdhaXQSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiOAoJQXJndW1lbnRzEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAIjgKCVVuZGVmaW5lZBIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQA6Esr8FQ4SDIIBAIoBAJIBAJoBACI2CgdRdWVyaWVzEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAQj9aOGdpdGh1Yi5jb20vcHJvdG9idWYtb3JtL3Byb3RvYy1nZW4tb3JtLXRzL2ludGVybmFsL25hbWVzkgMCCAJiCGVkaXRpb25zcOgH", [file_orm]);
+  fileDesc("ChFuYW1lcy9uYW1lcy5wcm90bxIFbmFtZXMiNAoFQ2xhc3MSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiNgoHRGVmYXVsdBIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQA6Esr8FQ4SDIIBAIoBAJIBAJoBACI1CgZEZWxldGUSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiNwoIRnVuY3Rpb24SFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiNAoFQXdhaXQSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiOAoJQXJndW1lbnRzEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAIjgKCVVuZGVmaW5lZBIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQA6Esr8FQ4SDIIBAIoBAJIBAJoBACI2CgdRdWVyaWVzEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAIjEKAkRiEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAIjcKCERiQ2xpZW50EhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAIjgKCVRhYmxlTmFtZRIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQA6Esr8FQ4SDIIBAIoBAJIBAJoBACI7CgxUYWJsZVNlcnZpY2USFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiOAoJVGFibGVCYXNlEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAIjUKBlNjaGVtYRIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQA6Esr8FQ4SDIIBAIoBAJIBAJoBACIzCgREZXNjEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAIjIKA0tleRIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQA6Esr8FQ4SDIIBAIoBAJIBAJoBACIzCgRDb2RlEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAIjMKBERiT2YSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiNwoIRW50aXR5T2YSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiNgoHVmFsdWVPZhIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQA6Esr8FQ4SDIIBAIoBAJIBAJoBACI/ChBNZXNzYWdlSW5pdFNoYXBlEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAIjYKB1Byb21pc2USFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQAiNQoGT2JqZWN0EhcKAmlkGAEgASgMQgvqghYHEEAoAYIBADoSyvwVDhIMggEAigEAkgEAmgEAIjYKB1BhcnRpYWwSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAOhLK/BUOEgyCAQCKAQCSAQCaAQBCP1o4Z2l0aHViLmNvbS9wcm90b2J1Zi1vcm0vcHJvdG9jLWdlbi1vcm0tdHMvaW50ZXJuYWwvbmFtZXOSAwIIAmIIZWRpdGlvbnNw6Ac", [file_orm]);
 
 /**
  * A word of the language, as the constant `client.g.ts` has for the service.
@@ -153,4 +153,284 @@ export type Queries = Message<"names.Queries"> & {
  */
 export const QueriesSchema: GenMessage<Queries> = /*@__PURE__*/
   messageDesc(file_names_names, 7);
+
+/**
+ * What `db.g.ts` exports.
+ *
+ * @generated from message names.Db
+ */
+export type Db = Message<"names.Db"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.Db.
+ * Use `create(DbSchema)` to create a new message.
+ */
+export const DbSchema: GenMessage<Db> = /*@__PURE__*/
+  messageDesc(file_names_names, 8);
+
+/**
+ * @generated from message names.DbClient
+ */
+export type DbClient = Message<"names.DbClient"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.DbClient.
+ * Use `create(DbClientSchema)` to create a new message.
+ */
+export const DbClientSchema: GenMessage<DbClient> = /*@__PURE__*/
+  messageDesc(file_names_names, 9);
+
+/**
+ * What a `<entity>.db.g.ts` exports, or imports.
+ *
+ * @generated from message names.TableName
+ */
+export type TableName = Message<"names.TableName"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.TableName.
+ * Use `create(TableNameSchema)` to create a new message.
+ */
+export const TableNameSchema: GenMessage<TableName> = /*@__PURE__*/
+  messageDesc(file_names_names, 10);
+
+/**
+ * @generated from message names.TableService
+ */
+export type TableService = Message<"names.TableService"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.TableService.
+ * Use `create(TableServiceSchema)` to create a new message.
+ */
+export const TableServiceSchema: GenMessage<TableService> = /*@__PURE__*/
+  messageDesc(file_names_names, 11);
+
+/**
+ * @generated from message names.TableBase
+ */
+export type TableBase = Message<"names.TableBase"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.TableBase.
+ * Use `create(TableBaseSchema)` to create a new message.
+ */
+export const TableBaseSchema: GenMessage<TableBase> = /*@__PURE__*/
+  messageDesc(file_names_names, 12);
+
+/**
+ * @generated from message names.Schema
+ */
+export type Schema = Message<"names.Schema"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.Schema.
+ * Use `create(SchemaSchema)` to create a new message.
+ */
+export const SchemaSchema: GenMessage<Schema> = /*@__PURE__*/
+  messageDesc(file_names_names, 13);
+
+/**
+ * @generated from message names.Desc
+ */
+export type Desc = Message<"names.Desc"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.Desc.
+ * Use `create(DescSchema)` to create a new message.
+ */
+export const DescSchema: GenMessage<Desc> = /*@__PURE__*/
+  messageDesc(file_names_names, 14);
+
+/**
+ * @generated from message names.Key
+ */
+export type Key = Message<"names.Key"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.Key.
+ * Use `create(KeySchema)` to create a new message.
+ */
+export const KeySchema: GenMessage<Key> = /*@__PURE__*/
+  messageDesc(file_names_names, 15);
+
+/**
+ * @generated from message names.Code
+ */
+export type Code = Message<"names.Code"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.Code.
+ * Use `create(CodeSchema)` to create a new message.
+ */
+export const CodeSchema: GenMessage<Code> = /*@__PURE__*/
+  messageDesc(file_names_names, 16);
+
+/**
+ * @generated from message names.DbOf
+ */
+export type DbOf = Message<"names.DbOf"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.DbOf.
+ * Use `create(DbOfSchema)` to create a new message.
+ */
+export const DbOfSchema: GenMessage<DbOf> = /*@__PURE__*/
+  messageDesc(file_names_names, 17);
+
+/**
+ * @generated from message names.EntityOf
+ */
+export type EntityOf = Message<"names.EntityOf"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.EntityOf.
+ * Use `create(EntityOfSchema)` to create a new message.
+ */
+export const EntityOfSchema: GenMessage<EntityOf> = /*@__PURE__*/
+  messageDesc(file_names_names, 18);
+
+/**
+ * @generated from message names.ValueOf
+ */
+export type ValueOf = Message<"names.ValueOf"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.ValueOf.
+ * Use `create(ValueOfSchema)` to create a new message.
+ */
+export const ValueOfSchema: GenMessage<ValueOf> = /*@__PURE__*/
+  messageDesc(file_names_names, 19);
+
+/**
+ * @generated from message names.MessageInitShape
+ */
+export type MessageInitShape = Message<"names.MessageInitShape"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.MessageInitShape.
+ * Use `create(MessageInitShapeSchema)` to create a new message.
+ */
+export const MessageInitShapeSchema: GenMessage<MessageInitShape> = /*@__PURE__*/
+  messageDesc(file_names_names, 20);
+
+/**
+ * What it takes to be a global.
+ *
+ * @generated from message names.Promise
+ */
+export type Promise = Message<"names.Promise"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.Promise.
+ * Use `create(PromiseSchema)` to create a new message.
+ */
+export const PromiseSchema: GenMessage<Promise> = /*@__PURE__*/
+  messageDesc(file_names_names, 21);
+
+/**
+ * What protobuf-es calls something else itself.
+ *
+ * @generated from message names.Object
+ */
+export type Object$ = Message<"names.Object"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.Object.
+ * Use `create(ObjectSchema)` to create a new message.
+ */
+export const ObjectSchema: GenMessage<Object$> = /*@__PURE__*/
+  messageDesc(file_names_names, 22);
+
+/**
+ * @generated from message names.Partial
+ */
+export type Partial$ = Message<"names.Partial"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message names.Partial.
+ * Use `create(PartialSchema)` to create a new message.
+ */
+export const PartialSchema: GenMessage<Partial$> = /*@__PURE__*/
+  messageDesc(file_names_names, 23);
 

@@ -224,3 +224,15 @@ func TestAServiceThatIsNotNamedForAnEntityIsPassedOver(t *testing.T) {
 		})
 	}
 }
+
+// The other names a `db.g.ts` exports are taken by entities of
+// examples/proto/names. An entity of this one cannot stand beside a `Db`,
+// whose service is named the same.
+func TestAnEntityNamedAsTheServicesOfThePackage(t *testing.T) {
+	f := file("t/a.proto", "t", entity("DbService", key("id", 1)))
+	contains(t, "db.g.ts", generates(t, f, contract(f))["t/db.g.ts"],
+		`import * as DbService$ from "./dbservice.db.g.ts";`,
+		`export const DbService = {`,
+		`	[DbService$.TableName]: DbService$.TableService,`,
+	)
+}

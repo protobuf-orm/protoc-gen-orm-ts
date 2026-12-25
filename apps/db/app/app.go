@@ -52,19 +52,19 @@ func (a *App) xDb(f *protogen.GeneratedFile, frame *build.Frame) error {
 	}
 
 	for _, info := range infos {
-		x_name := info.Def.Name()
+		x_name := moduleName(info)
 		f.P(`import * as `, x_name, ` from "./`, info.Name()+".db.g.ts", `";`)
 	}
 	f.P(``)
 	f.P(`export type Db = `)
 	for _, info := range infos {
-		x_name := info.Def.Name()
+		x_name := moduleName(info)
 		f.P(`	& `, x_name+".Db")
 	}
 	f.P(``)
 	f.P(`export interface DbClient {`)
 	for _, info := range infos {
-		x_name := info.Def.Name()
+		x_name := moduleName(info)
 		f.P(`	readonly `, info.Name(), `: `, x_name+".TableService")
 	}
 	f.P(`}`)
@@ -72,7 +72,7 @@ func (a *App) xDb(f *protogen.GeneratedFile, frame *build.Frame) error {
 
 	f.P(`export const DbService = {`)
 	for _, info := range infos {
-		x_name := info.Def.Name()
+		x_name := moduleName(info)
 		f.P(`	[`, x_name+".TableName", `]: `, x_name+".TableService", `,`)
 	}
 	f.P(`}`)
@@ -81,12 +81,54 @@ func (a *App) xDb(f *protogen.GeneratedFile, frame *build.Frame) error {
 	f.P(`export function schemas(){`)
 	f.P(`	return {`)
 	for _, info := range infos {
-		x_name := info.Def.Name()
+		x_name := moduleName(info)
 		f.P(`		[`, x_name+".TableName", `]: `, x_name+".Schema", `,`)
 	}
 	f.P(`	} as const`)
 	f.P(`}`)
 	return nil
+}
+
+// An entity is called by its own name in what is written about it, and that may
+// be one the file has a use for already: `Db` is what every file here exports,
+// and `Key` what every table imports. The entity is then called with a `$` in
+// that file, as protobuf-es calls what it cannot call by its name; no name of a
+// `.proto` has one, so it meets nothing. It is only what the file calls it, and
+// nobody who imports the file sees it.
+
+// moduleName is what `db.g.ts` calls the module of an entity.
+func moduleName(info *build.EntityInfo) string {
+	v := info.Def.Name()
+	switch v {
+	// What it exports.
+	case "Db", "DbClient", "DbService":
+		return v + "$"
+	}
+	return v
+}
+
+// typeName is what the module of an entity calls the entity's type.
+func typeName(info *build.EntityInfo) string {
+	v := build.TypeName(info.Def.Name())
+	switch v {
+	case
+		// What it exports, and `Desc`, which it declares.
+		"Db", "Desc", "Schema", "TableName", "TableService",
+		// What it imports.
+		"MessageInitShape", "Code", "DbOf", "EntityOf", "Key", "ValueOf", "TableBase",
+		// What it uses of the language's own.
+		"Promise":
+		return v + "$"
+	}
+	return v
+}
+
+// importOf imports `name` as `as`.
+func importOf(name string, as string) string {
+	if name == as {
+		return name
+	}
+	return name + " as " + as
 }
 
 func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityInfo) string {
@@ -142,6 +184,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	x_key_name := build.PropName(x_key.Name())
 	x_key_t := x_key.Type()
 	x_name := info.Def.Name()
+	x_type := typeName(info)
 	x_schema := x_name + "Schema"
 
 	_keyer := func(v string) string {
@@ -155,7 +198,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	f.P(``)
 
 	f.P(`import type { `, x_name+`ServiceClient`, ` } from "./client.g"`)
-	f.P(`import { type `, x_name, `, `, x_name+`Schema`, ` } from "./`, filepath.Base(info.Path), `"`)
+	f.P(`import { type `, importOf(build.TypeName(x_name), x_type), `, `, x_name+`Schema`, ` } from "./`, filepath.Base(info.Path), `"`)
 	f.P(`import type { `, x_name+`GetRequestSchema } from "./`, filepath.Base(info.Service.Path), `"`)
 	f.P(``)
 
@@ -174,7 +217,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	f.P(``)
 
 	//#region _dehydrate
-	f.P(`	_dehydrate(v: `, x_name, `): [Key, any] {`)
+	f.P(`	_dehydrate(v: `, x_type, `): [Key, any] {`)
 	f.P(`		const w = v as unknown as any`)
 	switch x_key_t {
 	case ormpb.Type_TYPE_UUID:
@@ -207,7 +250,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	//#endregion
 
 	//#region _hydrate
-	f.P(`	_hydrate(v: any): `, x_name, ` {`)
+	f.P(`	_hydrate(v: any): `, x_type, ` {`)
 	for _, p := range storedUuids(info.Def) {
 		name := build.PropName(p.Name())
 		switch p := p.(type) {
@@ -245,7 +288,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	//#endregion
 
 	//#region get
-	f.P(`	get(req: MessageInitShape<typeof `, x_name+"GetRequestSchema", `>): Promise<`, x_name, `> {`)
+	f.P(`	get(req: MessageInitShape<typeof `, x_name+"GetRequestSchema", `>): Promise<`, x_type, `> {`)
 	f.P(`		if(req.ref?.key === undefined) return Promise.reject(this._err("key undefined", Code.InvalidArgument));`)
 	f.P(`		const { key } = req.ref;`)
 	f.P(`		switch(key.case) {`)

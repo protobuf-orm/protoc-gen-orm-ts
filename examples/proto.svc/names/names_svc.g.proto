@@ -385,3 +385,755 @@ message QueriesEraseResponse {
 	// reason the RPC does not fail instead.
 	bool erased = 1;
 }
+
+service DbService {
+	// Add creates a new Db
+	rpc Add(DbAddRequest) returns (Db);
+	// Get retrieves a Db
+	rpc Get(DbGetRequest) returns (Db);
+	// Patch updates an existing Db
+	rpc Patch(DbPatchRequest) returns (Db);
+	// Erase deletes a Db
+	rpc Erase(DbRef) returns (DbEraseResponse);
+}
+
+message DbAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message DbRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message DbSelect {
+	bool all = 1;
+}
+
+message DbGetRequest {
+	DbRef ref = 1;
+	DbSelect select = 2;
+}
+
+message DbPatchRequest {
+	DbRef ref = 1;
+}
+
+message DbEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service DbClientService {
+	// Add creates a new DbClient
+	rpc Add(DbClientAddRequest) returns (DbClient);
+	// Get retrieves a DbClient
+	rpc Get(DbClientGetRequest) returns (DbClient);
+	// Patch updates an existing DbClient
+	rpc Patch(DbClientPatchRequest) returns (DbClient);
+	// Erase deletes a DbClient
+	rpc Erase(DbClientRef) returns (DbClientEraseResponse);
+}
+
+message DbClientAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message DbClientRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message DbClientSelect {
+	bool all = 1;
+}
+
+message DbClientGetRequest {
+	DbClientRef ref = 1;
+	DbClientSelect select = 2;
+}
+
+message DbClientPatchRequest {
+	DbClientRef ref = 1;
+}
+
+message DbClientEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service TableNameService {
+	// Add creates a new TableName
+	rpc Add(TableNameAddRequest) returns (TableName);
+	// Get retrieves a TableName
+	rpc Get(TableNameGetRequest) returns (TableName);
+	// Patch updates an existing TableName
+	rpc Patch(TableNamePatchRequest) returns (TableName);
+	// Erase deletes a TableName
+	rpc Erase(TableNameRef) returns (TableNameEraseResponse);
+}
+
+message TableNameAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message TableNameRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message TableNameSelect {
+	bool all = 1;
+}
+
+message TableNameGetRequest {
+	TableNameRef ref = 1;
+	TableNameSelect select = 2;
+}
+
+message TableNamePatchRequest {
+	TableNameRef ref = 1;
+}
+
+message TableNameEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service TableServiceService {
+	// Add creates a new TableService
+	rpc Add(TableServiceAddRequest) returns (TableService);
+	// Get retrieves a TableService
+	rpc Get(TableServiceGetRequest) returns (TableService);
+	// Patch updates an existing TableService
+	rpc Patch(TableServicePatchRequest) returns (TableService);
+	// Erase deletes a TableService
+	rpc Erase(TableServiceRef) returns (TableServiceEraseResponse);
+}
+
+message TableServiceAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message TableServiceRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message TableServiceSelect {
+	bool all = 1;
+}
+
+message TableServiceGetRequest {
+	TableServiceRef ref = 1;
+	TableServiceSelect select = 2;
+}
+
+message TableServicePatchRequest {
+	TableServiceRef ref = 1;
+}
+
+message TableServiceEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service TableBaseService {
+	// Add creates a new TableBase
+	rpc Add(TableBaseAddRequest) returns (TableBase);
+	// Get retrieves a TableBase
+	rpc Get(TableBaseGetRequest) returns (TableBase);
+	// Patch updates an existing TableBase
+	rpc Patch(TableBasePatchRequest) returns (TableBase);
+	// Erase deletes a TableBase
+	rpc Erase(TableBaseRef) returns (TableBaseEraseResponse);
+}
+
+message TableBaseAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message TableBaseRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message TableBaseSelect {
+	bool all = 1;
+}
+
+message TableBaseGetRequest {
+	TableBaseRef ref = 1;
+	TableBaseSelect select = 2;
+}
+
+message TableBasePatchRequest {
+	TableBaseRef ref = 1;
+}
+
+message TableBaseEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service SchemaService {
+	// Add creates a new Schema
+	rpc Add(SchemaAddRequest) returns (Schema);
+	// Get retrieves a Schema
+	rpc Get(SchemaGetRequest) returns (Schema);
+	// Patch updates an existing Schema
+	rpc Patch(SchemaPatchRequest) returns (Schema);
+	// Erase deletes a Schema
+	rpc Erase(SchemaRef) returns (SchemaEraseResponse);
+}
+
+message SchemaAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message SchemaRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message SchemaSelect {
+	bool all = 1;
+}
+
+message SchemaGetRequest {
+	SchemaRef ref = 1;
+	SchemaSelect select = 2;
+}
+
+message SchemaPatchRequest {
+	SchemaRef ref = 1;
+}
+
+message SchemaEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service DescService {
+	// Add creates a new Desc
+	rpc Add(DescAddRequest) returns (Desc);
+	// Get retrieves a Desc
+	rpc Get(DescGetRequest) returns (Desc);
+	// Patch updates an existing Desc
+	rpc Patch(DescPatchRequest) returns (Desc);
+	// Erase deletes a Desc
+	rpc Erase(DescRef) returns (DescEraseResponse);
+}
+
+message DescAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message DescRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message DescSelect {
+	bool all = 1;
+}
+
+message DescGetRequest {
+	DescRef ref = 1;
+	DescSelect select = 2;
+}
+
+message DescPatchRequest {
+	DescRef ref = 1;
+}
+
+message DescEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service KeyService {
+	// Add creates a new Key
+	rpc Add(KeyAddRequest) returns (Key);
+	// Get retrieves a Key
+	rpc Get(KeyGetRequest) returns (Key);
+	// Patch updates an existing Key
+	rpc Patch(KeyPatchRequest) returns (Key);
+	// Erase deletes a Key
+	rpc Erase(KeyRef) returns (KeyEraseResponse);
+}
+
+message KeyAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message KeyRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message KeySelect {
+	bool all = 1;
+}
+
+message KeyGetRequest {
+	KeyRef ref = 1;
+	KeySelect select = 2;
+}
+
+message KeyPatchRequest {
+	KeyRef ref = 1;
+}
+
+message KeyEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service CodeService {
+	// Add creates a new Code
+	rpc Add(CodeAddRequest) returns (Code);
+	// Get retrieves a Code
+	rpc Get(CodeGetRequest) returns (Code);
+	// Patch updates an existing Code
+	rpc Patch(CodePatchRequest) returns (Code);
+	// Erase deletes a Code
+	rpc Erase(CodeRef) returns (CodeEraseResponse);
+}
+
+message CodeAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message CodeRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message CodeSelect {
+	bool all = 1;
+}
+
+message CodeGetRequest {
+	CodeRef ref = 1;
+	CodeSelect select = 2;
+}
+
+message CodePatchRequest {
+	CodeRef ref = 1;
+}
+
+message CodeEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service DbOfService {
+	// Add creates a new DbOf
+	rpc Add(DbOfAddRequest) returns (DbOf);
+	// Get retrieves a DbOf
+	rpc Get(DbOfGetRequest) returns (DbOf);
+	// Patch updates an existing DbOf
+	rpc Patch(DbOfPatchRequest) returns (DbOf);
+	// Erase deletes a DbOf
+	rpc Erase(DbOfRef) returns (DbOfEraseResponse);
+}
+
+message DbOfAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message DbOfRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message DbOfSelect {
+	bool all = 1;
+}
+
+message DbOfGetRequest {
+	DbOfRef ref = 1;
+	DbOfSelect select = 2;
+}
+
+message DbOfPatchRequest {
+	DbOfRef ref = 1;
+}
+
+message DbOfEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service EntityOfService {
+	// Add creates a new EntityOf
+	rpc Add(EntityOfAddRequest) returns (EntityOf);
+	// Get retrieves a EntityOf
+	rpc Get(EntityOfGetRequest) returns (EntityOf);
+	// Patch updates an existing EntityOf
+	rpc Patch(EntityOfPatchRequest) returns (EntityOf);
+	// Erase deletes a EntityOf
+	rpc Erase(EntityOfRef) returns (EntityOfEraseResponse);
+}
+
+message EntityOfAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message EntityOfRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message EntityOfSelect {
+	bool all = 1;
+}
+
+message EntityOfGetRequest {
+	EntityOfRef ref = 1;
+	EntityOfSelect select = 2;
+}
+
+message EntityOfPatchRequest {
+	EntityOfRef ref = 1;
+}
+
+message EntityOfEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service ValueOfService {
+	// Add creates a new ValueOf
+	rpc Add(ValueOfAddRequest) returns (ValueOf);
+	// Get retrieves a ValueOf
+	rpc Get(ValueOfGetRequest) returns (ValueOf);
+	// Patch updates an existing ValueOf
+	rpc Patch(ValueOfPatchRequest) returns (ValueOf);
+	// Erase deletes a ValueOf
+	rpc Erase(ValueOfRef) returns (ValueOfEraseResponse);
+}
+
+message ValueOfAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message ValueOfRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message ValueOfSelect {
+	bool all = 1;
+}
+
+message ValueOfGetRequest {
+	ValueOfRef ref = 1;
+	ValueOfSelect select = 2;
+}
+
+message ValueOfPatchRequest {
+	ValueOfRef ref = 1;
+}
+
+message ValueOfEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service MessageInitShapeService {
+	// Add creates a new MessageInitShape
+	rpc Add(MessageInitShapeAddRequest) returns (MessageInitShape);
+	// Get retrieves a MessageInitShape
+	rpc Get(MessageInitShapeGetRequest) returns (MessageInitShape);
+	// Patch updates an existing MessageInitShape
+	rpc Patch(MessageInitShapePatchRequest) returns (MessageInitShape);
+	// Erase deletes a MessageInitShape
+	rpc Erase(MessageInitShapeRef) returns (MessageInitShapeEraseResponse);
+}
+
+message MessageInitShapeAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message MessageInitShapeRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message MessageInitShapeSelect {
+	bool all = 1;
+}
+
+message MessageInitShapeGetRequest {
+	MessageInitShapeRef ref = 1;
+	MessageInitShapeSelect select = 2;
+}
+
+message MessageInitShapePatchRequest {
+	MessageInitShapeRef ref = 1;
+}
+
+message MessageInitShapeEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service PromiseService {
+	// Add creates a new Promise
+	rpc Add(PromiseAddRequest) returns (Promise);
+	// Get retrieves a Promise
+	rpc Get(PromiseGetRequest) returns (Promise);
+	// Patch updates an existing Promise
+	rpc Patch(PromisePatchRequest) returns (Promise);
+	// Erase deletes a Promise
+	rpc Erase(PromiseRef) returns (PromiseEraseResponse);
+}
+
+message PromiseAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message PromiseRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message PromiseSelect {
+	bool all = 1;
+}
+
+message PromiseGetRequest {
+	PromiseRef ref = 1;
+	PromiseSelect select = 2;
+}
+
+message PromisePatchRequest {
+	PromiseRef ref = 1;
+}
+
+message PromiseEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service ObjectService {
+	// Add creates a new Object
+	rpc Add(ObjectAddRequest) returns (Object);
+	// Get retrieves a Object
+	rpc Get(ObjectGetRequest) returns (Object);
+	// Patch updates an existing Object
+	rpc Patch(ObjectPatchRequest) returns (Object);
+	// Erase deletes a Object
+	rpc Erase(ObjectRef) returns (ObjectEraseResponse);
+}
+
+message ObjectAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message ObjectRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message ObjectSelect {
+	bool all = 1;
+}
+
+message ObjectGetRequest {
+	ObjectRef ref = 1;
+	ObjectSelect select = 2;
+}
+
+message ObjectPatchRequest {
+	ObjectRef ref = 1;
+}
+
+message ObjectEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}
+
+service PartialService {
+	// Add creates a new Partial
+	rpc Add(PartialAddRequest) returns (Partial);
+	// Get retrieves a Partial
+	rpc Get(PartialGetRequest) returns (Partial);
+	// Patch updates an existing Partial
+	rpc Patch(PartialPatchRequest) returns (Partial);
+	// Erase deletes a Partial
+	rpc Erase(PartialRef) returns (PartialEraseResponse);
+}
+
+message PartialAddRequest {
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
+}
+
+message PartialRef {
+	oneof key {
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
+	}
+}
+
+message PartialSelect {
+	bool all = 1;
+}
+
+message PartialGetRequest {
+	PartialRef ref = 1;
+	PartialSelect select = 2;
+}
+
+message PartialPatchRequest {
+	PartialRef ref = 1;
+}
+
+message PartialEraseResponse {
+	// Erased is whether this call is the one that erased the row.
+	// 
+	// False for a row that was already gone, was never there, or is out
+	// of this caller's reach -- which are one answer on purpose, and the
+	// reason the RPC does not fail instead.
+	bool erased = 1;
+}

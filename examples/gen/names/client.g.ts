@@ -11,6 +11,22 @@ import { AwaitService } from "./names_svc.g_pb.ts";
 import { ArgumentsService } from "./names_svc.g_pb.ts";
 import { UndefinedService } from "./names_svc.g_pb.ts";
 import { QueriesService } from "./names_svc.g_pb.ts";
+import { DbService } from "./names_svc.g_pb.ts";
+import { DbClientService } from "./names_svc.g_pb.ts";
+import { TableNameService } from "./names_svc.g_pb.ts";
+import { TableServiceService } from "./names_svc.g_pb.ts";
+import { TableBaseService } from "./names_svc.g_pb.ts";
+import { SchemaService } from "./names_svc.g_pb.ts";
+import { DescService } from "./names_svc.g_pb.ts";
+import { KeyService } from "./names_svc.g_pb.ts";
+import { CodeService } from "./names_svc.g_pb.ts";
+import { DbOfService } from "./names_svc.g_pb.ts";
+import { EntityOfService } from "./names_svc.g_pb.ts";
+import { ValueOfService } from "./names_svc.g_pb.ts";
+import { MessageInitShapeService } from "./names_svc.g_pb.ts";
+import { PromiseService } from "./names_svc.g_pb.ts";
+import { ObjectService } from "./names_svc.g_pb.ts";
+import { PartialService } from "./names_svc.g_pb.ts";
 
 export type ClassServiceClient = C<typeof ClassService>
 export type DefaultServiceClient = C<typeof DefaultService>
@@ -20,6 +36,22 @@ export type AwaitServiceClient = C<typeof AwaitService>
 export type ArgumentsServiceClient = C<typeof ArgumentsService>
 export type UndefinedServiceClient = C<typeof UndefinedService>
 export type QueriesServiceClient = C<typeof QueriesService>
+export type DbServiceClient = C<typeof DbService>
+export type DbClientServiceClient = C<typeof DbClientService>
+export type TableNameServiceClient = C<typeof TableNameService>
+export type TableServiceServiceClient = C<typeof TableServiceService>
+export type TableBaseServiceClient = C<typeof TableBaseService>
+export type SchemaServiceClient = C<typeof SchemaService>
+export type DescServiceClient = C<typeof DescService>
+export type KeyServiceClient = C<typeof KeyService>
+export type CodeServiceClient = C<typeof CodeService>
+export type DbOfServiceClient = C<typeof DbOfService>
+export type EntityOfServiceClient = C<typeof EntityOfService>
+export type ValueOfServiceClient = C<typeof ValueOfService>
+export type MessageInitShapeServiceClient = C<typeof MessageInitShapeService>
+export type PromiseServiceClient = C<typeof PromiseService>
+export type ObjectServiceClient = C<typeof ObjectService>
+export type PartialServiceClient = C<typeof PartialService>
 
 export interface ServiceClient {
 	readonly class: ClassServiceClient;
@@ -30,6 +62,22 @@ export interface ServiceClient {
 	readonly arguments: ArgumentsServiceClient;
 	readonly undefined: UndefinedServiceClient;
 	readonly queries: QueriesServiceClient;
+	readonly db: DbServiceClient;
+	readonly dbClient: DbClientServiceClient;
+	readonly tableName: TableNameServiceClient;
+	readonly tableService: TableServiceServiceClient;
+	readonly tableBase: TableBaseServiceClient;
+	readonly schema: SchemaServiceClient;
+	readonly desc: DescServiceClient;
+	readonly key: KeyServiceClient;
+	readonly code: CodeServiceClient;
+	readonly dbOf: DbOfServiceClient;
+	readonly entityOf: EntityOfServiceClient;
+	readonly valueOf: ValueOfServiceClient;
+	readonly messageInitShape: MessageInitShapeServiceClient;
+	readonly promise: PromiseServiceClient;
+	readonly object: ObjectServiceClient;
+	readonly partial: PartialServiceClient;
 }
 
 export const class$= ClassService.method;
@@ -40,6 +88,22 @@ export const await$= AwaitService.method;
 export const arguments$= ArgumentsService.method;
 export const undefined$= UndefinedService.method;
 export const queries$= QueriesService.method;
+export const db= DbService.method;
+export const dbClient= DbClientService.method;
+export const tableName= TableNameService.method;
+export const tableService= TableServiceService.method;
+export const tableBase= TableBaseService.method;
+export const schema= SchemaService.method;
+export const desc= DescService.method;
+export const key= KeyService.method;
+export const code= CodeService.method;
+export const dbOf= DbOfService.method;
+export const entityOf= EntityOfService.method;
+export const valueOf= ValueOfService.method;
+export const messageInitShape= MessageInitShapeService.method;
+export const promise= PromiseService.method;
+export const object= ObjectService.method;
+export const partial= PartialService.method;
 
 export const queries = {
 	["names.ClassService"]: {
@@ -234,5 +298,389 @@ export const queries = {
 			},
 		}
 	} satisfies QueryDescOf<typeof QueriesService>,
+	["names.DbService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: db.add,
+				extract: v => v
+			},
+			get: {
+				desc: db.get,
+				extract: v => v
+			},
+			patch: {
+				desc: db.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: db.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof DbService>,
+	["names.DbClientService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: dbClient.add,
+				extract: v => v
+			},
+			get: {
+				desc: dbClient.get,
+				extract: v => v
+			},
+			patch: {
+				desc: dbClient.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: dbClient.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof DbClientService>,
+	["names.TableNameService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: tableName.add,
+				extract: v => v
+			},
+			get: {
+				desc: tableName.get,
+				extract: v => v
+			},
+			patch: {
+				desc: tableName.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: tableName.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof TableNameService>,
+	["names.TableServiceService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: tableService.add,
+				extract: v => v
+			},
+			get: {
+				desc: tableService.get,
+				extract: v => v
+			},
+			patch: {
+				desc: tableService.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: tableService.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof TableServiceService>,
+	["names.TableBaseService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: tableBase.add,
+				extract: v => v
+			},
+			get: {
+				desc: tableBase.get,
+				extract: v => v
+			},
+			patch: {
+				desc: tableBase.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: tableBase.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof TableBaseService>,
+	["names.SchemaService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: schema.add,
+				extract: v => v
+			},
+			get: {
+				desc: schema.get,
+				extract: v => v
+			},
+			patch: {
+				desc: schema.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: schema.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof SchemaService>,
+	["names.DescService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: desc.add,
+				extract: v => v
+			},
+			get: {
+				desc: desc.get,
+				extract: v => v
+			},
+			patch: {
+				desc: desc.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: desc.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof DescService>,
+	["names.KeyService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: key.add,
+				extract: v => v
+			},
+			get: {
+				desc: key.get,
+				extract: v => v
+			},
+			patch: {
+				desc: key.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: key.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof KeyService>,
+	["names.CodeService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: code.add,
+				extract: v => v
+			},
+			get: {
+				desc: code.get,
+				extract: v => v
+			},
+			patch: {
+				desc: code.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: code.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof CodeService>,
+	["names.DbOfService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: dbOf.add,
+				extract: v => v
+			},
+			get: {
+				desc: dbOf.get,
+				extract: v => v
+			},
+			patch: {
+				desc: dbOf.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: dbOf.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof DbOfService>,
+	["names.EntityOfService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: entityOf.add,
+				extract: v => v
+			},
+			get: {
+				desc: entityOf.get,
+				extract: v => v
+			},
+			patch: {
+				desc: entityOf.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: entityOf.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof EntityOfService>,
+	["names.ValueOfService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: valueOf.add,
+				extract: v => v
+			},
+			get: {
+				desc: valueOf.get,
+				extract: v => v
+			},
+			patch: {
+				desc: valueOf.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: valueOf.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof ValueOfService>,
+	["names.MessageInitShapeService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: messageInitShape.add,
+				extract: v => v
+			},
+			get: {
+				desc: messageInitShape.get,
+				extract: v => v
+			},
+			patch: {
+				desc: messageInitShape.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: messageInitShape.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof MessageInitShapeService>,
+	["names.PromiseService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: promise.add,
+				extract: v => v
+			},
+			get: {
+				desc: promise.get,
+				extract: v => v
+			},
+			patch: {
+				desc: promise.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: promise.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof PromiseService>,
+	["names.ObjectService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: object.add,
+				extract: v => v
+			},
+			get: {
+				desc: object.get,
+				extract: v => v
+			},
+			patch: {
+				desc: object.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: object.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof ObjectService>,
+	["names.PartialService"]: {
+		pick: v => ({key:{case: "id", value: v.id}}),
+		refs: v => [
+			{key:{case: "id", value: v.id}},
+		],
+		rpc: {
+			add: {
+				desc: partial.add,
+				extract: v => v
+			},
+			get: {
+				desc: partial.get,
+				extract: v => v
+			},
+			patch: {
+				desc: partial.patch,
+				extract: v => v
+			},
+			erase: {
+				desc: partial.erase,
+				extract: v => undefined
+			},
+		}
+	} satisfies QueryDescOf<typeof PartialService>,
 }
 

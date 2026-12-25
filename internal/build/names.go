@@ -63,3 +63,14 @@ func init() {
 func IsReserved(name string) bool {
 	return reserved[name]
 }
+
+// TypeName is what protobuf-es calls the type of the message `name`: what it
+// is named, with a `$` after the few names protobuf-es does not give a type.
+// The rest of those it lists no entity can have, being no name of a Go type.
+func TypeName(name string) string {
+	switch name {
+	case "Object", "Partial", "Uint8Array":
+		return name + "$"
+	}
+	return name
+}
