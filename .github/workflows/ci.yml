@@ -1,0 +1,67 @@
+# What this repository is, is the generator that writes the TypeScript in
+# `examples/gen`, and a runtime that code imports -- so the check worth having
+# is to generate, see whether anything moved, and run what was generated.
+#
+# It did not exist, and the cost of that was concrete: `main` did not build.
+# The generator called a method of the schema library that the version in
+# `go.mod` named did not have, which a `go.work` beside the checkout hides from
+# whoever has one; the examples' schemas said a thing the library had since
+# refused, so `buf generate` failed as well; and the committed contracts were
+# over a year behind the generator that writes them. Nothing said so, because
+# nothing looked.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # What is checked is what `go.mod` says, and not what a workspace beside
+      # the checkout would make of it.
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: bufbuild/buf-action@v1
+        with:
+          setup_only: true
+
+      - run: gofmt -l . | tee /dev/stderr | (! read)
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test ./... -count=1
+
+      # Before generating: protoc-gen-es, one of the plugins, is an npm package.
+      - run: npm ci
+
+      # Twice, and not by mistake. The first pass writes the service contracts
+      # to `examples/proto.svc`, the script merges what is written by hand
+      # beside them (`*_svc.ext.proto`) and puts the result among the inputs,
+      # and the second generates TypeScript from that: the plugins in one
+      # invocation all read the inputs as they were when it started, so a
+      # contract written by this run is only read by the next.
+      - run: buf generate
+      - run: npx tsx scripts/gen-proto.mts
+      - run: buf generate
+
+      # A generated file that was not regenerated type-checks perfectly and is
+      # wrong, which is the failure this repository exists to produce in other
+      # people's code and is no less true of its own. One that was never
+      # committed is not in a diff until it is added.
+      - run: git add --intent-to-add .
+      - run: git diff --exit-code
+
+      - run: npm run build
+      - run: npx tsc -p tsconfig.json --noEmit
+      - run: npx vitest run
