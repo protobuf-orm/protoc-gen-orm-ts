@@ -67,6 +67,7 @@ export class TableService extends TableBase<Desc> implements Partial<UserService
 					'alias': v.alias,
 					'tenant.id': uuid.u8_str(v.tenant?.key?.value),
 				}
+				if(q['tenant.id'] === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));
 				return this._query(t => t.where(q).first());
 			}
 

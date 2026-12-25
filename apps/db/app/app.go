@@ -273,6 +273,9 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 		switch k := k.(type) {
 		case graph.Field:
 			f.P(`				const k = `, keyer(k.Type(), `key.value`))
+			if k.Type() == ormpb.Type_TYPE_UUID {
+				f.P(`				if(k === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));`)
+			}
 			f.P(`				const q = { `, name, `: k }`)
 			f.P(`				return this._query(t => t.where(q).first());`)
 
@@ -288,11 +291,17 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 				}
 			}
 
+			// The parts of it that are undefined if they are not a UUID, which
+			// Dexie would throw for as a value it cannot look up.
+			uuids := []string{}
 			f.P(`				const q = {`)
 			for p := range k.Props() {
 				name := build.PropName(p.Name())
 				switch p := p.(type) {
 				case graph.Field:
+					if p.Type() == ormpb.Type_TYPE_UUID {
+						uuids = append(uuids, name)
+					}
 					f.P(`					'`, name, `': `, keyer(p.Type(), "v."+name), `,`)
 				case graph.Edge:
 					y_key := p.Target().Key()
@@ -301,11 +310,15 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 					switch y_key.Type() {
 					case ormpb.Type_TYPE_UUID:
 						y_v = fmt.Sprintf("uuid.u8_str(%s)", y_v)
+						uuids = append(uuids, y_path)
 					}
 					f.P(`					'`, y_path, `': `, y_v, `,`)
 				}
 			}
 			f.P(`				}`)
+			for _, name := range uuids {
+				f.P(`				if(q['`, name, `'] === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));`)
+			}
 			f.P(`				return this._query(t => t.where(q).first());`)
 
 		default:

@@ -55,6 +55,7 @@ export class TableService extends TableBase<Desc> implements Partial<AccountServ
 
 			case "externalId": {
 				const k = uuid.u8_str(key.value)
+				if(k === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));
 				const q = { externalId: k }
 				return this._query(t => t.where(q).first());
 			}
@@ -68,6 +69,7 @@ export class TableService extends TableBase<Desc> implements Partial<AccountServ
 					'displayName': v.displayName,
 					'homeOrg.orgId': uuid.u8_str(v.homeOrg?.key?.value),
 				}
+				if(q['homeOrg.orgId'] === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));
 				return this._query(t => t.where(q).first());
 			}
 

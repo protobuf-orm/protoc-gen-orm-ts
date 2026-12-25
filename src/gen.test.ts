@@ -1,5 +1,6 @@
 import { create } from "@bufbuild/protobuf";
 import { timestampNow } from "@bufbuild/protobuf/wkt";
+import { Code } from "@connectrpc/connect";
 import { describe, expect, test } from "vitest";
 import "fake-indexeddb/auto";
 import Dexie from "dexie";
@@ -177,6 +178,36 @@ describe("a uuid in more than one key", () => {
 		]);
 		for (const ref of refs) {
 			expect(await svc.get({ ref }), ref?.key?.case).toEqual(v);
+		}
+	});
+});
+
+describe("a uuid that is not one", () => {
+	const bad = new Uint8Array(3);
+	const invalid = {
+		code: Code.InvalidArgument,
+		rawMessage: expect.stringMatching(/invalid key$/),
+	};
+
+	test("is refused as the key", async () => {
+		const ref = { key: { case: "id", value: bad } } as const;
+		await expect(open(DeviceDb).get({ ref })).rejects.toMatchObject(invalid);
+	});
+	test("is refused as a unique field", async () => {
+		const ref = { key: { case: "token", value: bad } } as const;
+		await expect(open(DeviceDb).get({ ref })).rejects.toMatchObject(invalid);
+	});
+	test("is refused as a part of an index", async () => {
+		const tenant = (id: Uint8Array) => ({
+			key: { case: "id" as const, value: id },
+		});
+		for (const value of [
+			{ name: "HAL", token: bad, tenant: tenant(U2) },
+			{ name: "HAL", token: U3, tenant: tenant(bad) },
+			{ name: "HAL", tenant: tenant(U2) },
+		]) {
+			const ref = { key: { case: "byName", value } } as const;
+			await expect(open(DeviceDb).get({ ref })).rejects.toMatchObject(invalid);
 		}
 	});
 });

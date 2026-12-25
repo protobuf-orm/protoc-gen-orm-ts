@@ -49,6 +49,7 @@ export class TableService extends TableBase<Desc> implements Partial<DeviceServi
 
 			case "token": {
 				const k = uuid.u8_str(key.value)
+				if(k === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));
 				const q = { token: k }
 				return this._query(t => t.where(q).first());
 			}
@@ -63,6 +64,8 @@ export class TableService extends TableBase<Desc> implements Partial<DeviceServi
 					'id': uuid.u8_str(v.id),
 					'tenant.id': uuid.u8_str(v.tenant?.key?.value),
 				}
+				if(q['id'] === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));
+				if(q['tenant.id'] === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));
 				return this._query(t => t.where(q).first());
 			}
 
@@ -76,6 +79,8 @@ export class TableService extends TableBase<Desc> implements Partial<DeviceServi
 					'token': uuid.u8_str(v.token),
 					'tenant.id': uuid.u8_str(v.tenant?.key?.value),
 				}
+				if(q['token'] === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));
+				if(q['tenant.id'] === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));
 				return this._query(t => t.where(q).first());
 			}
 
