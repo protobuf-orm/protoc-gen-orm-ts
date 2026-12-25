@@ -20,7 +20,11 @@ func New(output string) (*App, error) {
 }
 
 func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) error {
-	consts := constNames(frame.Services)
+	consts, err := constNames(frame.Services)
+	if err != nil {
+		return err
+	}
+
 	gf := a.NewGeneratedFile(p, frame, "client.g.ts")
 	gf.P(`import type { Client as C } from "@connectrpc/connect";`)
 	gf.P(`import type { QueryDescOf } from "@protobuf-orm/runtime";`)
@@ -115,22 +119,32 @@ func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) e
 // It has a `$` after it then, which is what protobuf-es does with a name that
 // is taken, and which no name of a `.proto` can have. A caller finds it by the
 // name it knows, and the file is not refused for an entity that is named well.
-func constNames(services []*build.ServiceInfo) map[*build.ServiceInfo]string {
+//
+// Two services that are called the same are refused, since either may be the
+// one a caller means, and `ServiceClient` would have one member for both.
+func constNames(services []*build.ServiceInfo) (map[*build.ServiceInfo]string, error) {
 	taken := map[string]bool{"queries": true}
 	for _, info := range services {
 		taken[string(info.Def.Desc.Name())] = true
 	}
 
 	names := map[*build.ServiceInfo]string{}
+	by := map[string]*build.ServiceInfo{}
 	for _, info := range services {
 		name, _ := strings.CutSuffix(string(info.Def.Desc.Name()), "Service")
 		name = camel(name)
+		if other, ok := by[name]; ok {
+			return nil, fmt.Errorf("%s: the client calls it %q, as it does %s: name one of them otherwise",
+				info.Def.Desc.FullName(), name, other.Def.Desc.FullName())
+		}
+		by[name] = info
+
 		if build.IsReserved(name) || taken[name] {
 			name += "$"
 		}
 		names[info] = name
 	}
-	return names
+	return names, nil
 }
 
 // Very naive implementation.

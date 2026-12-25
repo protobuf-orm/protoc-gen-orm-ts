@@ -236,3 +236,35 @@ func TestAnEntityNamedAsTheServicesOfThePackage(t *testing.T) {
 		`	[DbService$.TableName]: DbService$.TableService,`,
 	)
 }
+
+// What a generator refuses is the answer of the plugin, and nothing is
+// written: protoc has no other way to learn that something is missing.
+func TestNamesThatComeToOneAreRefused(t *testing.T) {
+	t.Run("two entities of one file", func(t *testing.T) {
+		f := file("t/a.proto", "t", entity("UserGroup", key("id", 1)), entity("Usergroup", key("id", 1)))
+		out, err := run(t, f, contract(f))
+		contains(t, "the error", err,
+			"t.Usergroup: its table is written to usergroup.db.g.ts, as that of t.UserGroup is: name one of them otherwise")
+		if len(out) > 0 {
+			t.Errorf("%d files were written", len(out))
+		}
+	})
+
+	t.Run("two entities, of which one has no table", func(t *testing.T) {
+		f := file("t/a.proto", "t", entity("UserGroup", key("id", 1)))
+		other := file("t/b.proto", "t", entity("Usergroup", key("id", 1)))
+		generates(t, f, contract(f), other)
+	})
+
+	t.Run("two services of one name", func(t *testing.T) {
+		f := file("t/a.proto", "t", entity("User", key("id", 1)))
+		svc := contract(f)
+		svc.Service = append(svc.Service, service("userService", "Get", "t.UserGetRequest", "t.User"))
+		out, err := run(t, f, svc)
+		contains(t, "the error", err,
+			`t.userService: the client calls it "user", as it does t.UserService: name one of them otherwise`)
+		if len(out) > 0 {
+			t.Errorf("%d files were written", len(out))
+		}
+	})
+}

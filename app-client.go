@@ -17,7 +17,7 @@ func (h *ClientOpts) Run(ctx context.Context, p *protogen.Plugin, output string,
 		return fmt.Errorf("initialize client app: %w", err)
 	}
 	if err := app.Run(ctx, p, frame); err != nil {
-		return fmt.Errorf("run schema app: %w", err)
+		return fmt.Errorf("run client app: %w", err)
 	}
 
 	return nil

@@ -44,7 +44,11 @@ func (h *Handler) Run(p *protogen.Plugin) error {
 		return fmt.Errorf("parse build frame: %w", err)
 	}
 
-	h.Client.Run(ctx, p, "", frame)
-	h.Db.Run(ctx, p, "", frame)
+	if err := h.Client.Run(ctx, p, "", frame); err != nil {
+		return err
+	}
+	if err := h.Db.Run(ctx, p, "", frame); err != nil {
+		return err
+	}
 	return nil
 }

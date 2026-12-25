@@ -22,9 +22,25 @@ func New(output string) (*App, error) {
 }
 
 func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) error {
+	// The file of an entity, and its member of `DbClient`, are its name in
+	// lower case, so two names that differ by case alone come to one.
+	by := map[string]*build.EntityInfo{}
+	for _, info := range frame.Entities {
+		if info.Service == nil {
+			continue
+		}
+		if other, ok := by[info.Name()]; ok {
+			return fmt.Errorf("%s: its table is written to %s.db.g.ts, as that of %s is: name one of them otherwise",
+				info.Def.FullName(), info.Name(), other.Def.FullName())
+		}
+		by[info.Name()] = info
+	}
+
 	{
 		gf := a.NewGeneratedFile(p, frame, "db.g.ts")
-		a.xDb(gf, frame)
+		if err := a.xDb(gf, frame); err != nil {
+			return err
+		}
 	}
 	for _, info := range frame.Entities {
 		if info.Service == nil {
@@ -32,7 +48,9 @@ func (a *App) Run(ctx context.Context, p *protogen.Plugin, frame *build.Frame) e
 		}
 
 		gf := a.NewGeneratedFile(p, frame, info.Name()+".db.g.ts")
-		a.xDefDb(gf, info)
+		if err := a.xDefDb(gf, info); err != nil {
+			return err
+		}
 	}
 
 	return nil
@@ -131,7 +149,7 @@ func importOf(name string, as string) string {
 	return name + " as " + as
 }
 
-func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityInfo) string {
+func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityInfo) (string, error) {
 	sb := strings.Builder{}
 	sb.WriteString("&" + build.PropName(info.Def.Key().Name()))
 
@@ -173,10 +191,10 @@ func (a *App) xDexieSchemaString(f *protogen.GeneratedFile, info *build.EntityIn
 			sb.WriteString("&" + edgeKeyPath(k))
 
 		default:
-			panic(`unimplemented: key type not Field`)
+			return "", errUnknownKey(info, k)
 		}
 	}
-	return sb.String()
+	return sb.String(), nil
 }
 
 func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
@@ -186,6 +204,11 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	x_name := info.Def.Name()
 	x_type := typeName(info)
 	x_schema := x_name + "Schema"
+
+	schema, err := a.xDexieSchemaString(f, info)
+	if err != nil {
+		return err
+	}
 
 	_keyer := func(v string) string {
 		return keyer(x_key_t, v)
@@ -207,7 +230,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	f.P(``)
 
 	f.P(`export const TableName = "`, info.Def.FullName(), `";`)
-	f.P(`export const Schema = "`, a.xDexieSchemaString(f, info), `" as const;`)
+	f.P(`export const Schema = "`, schema, `" as const;`)
 	f.P(``)
 
 	f.P(`export class TableService extends TableBase<Desc> implements Partial<`, x_name+"ServiceClient", `> {`)
@@ -365,7 +388,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 			f.P(`				return this._query(t => t.where(q).first());`)
 
 		default:
-			panic(`unimplemented: key type not Field`)
+			return errUnknownKey(info, k)
 		}
 		f.P(`			}`)
 		f.P(``)
@@ -378,6 +401,12 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 	//#endregion
 
 	return nil
+}
+
+// errUnknownKey is the failure of this plugin, rather than of a schema: the
+// graph has a kind of key that nothing here was written for.
+func errUnknownKey(info *build.EntityInfo, k graph.Elem) error {
+	return fmt.Errorf("%s: it has a key that is a %T, which is not a field, an edge or an index: this plugin does not know how to write it", info.Def.FullName(), k)
 }
 
 func keyer(t ormpb.Type, v string) string {
