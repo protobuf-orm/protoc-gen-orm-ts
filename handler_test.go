@@ -195,3 +195,32 @@ func TestAGetIsNotByAnEdge(t *testing.T) {
 		t.Errorf("a case no reference has:\n%s", v)
 	}
 }
+
+// A service is an entity's by its name, and one that is not named so is no
+// business of the plugin's, though a file it is given has it.
+func TestAServiceThatIsNotNamedForAnEntityIsPassedOver(t *testing.T) {
+	f := file("t/a.proto", "t", entity("Account", key("id", 1)))
+	want := generates(t, f, contract(f))
+
+	for _, name := range []string{"Health", "Service", "ServiceDesk"} {
+		t.Run(name, func(t *testing.T) {
+			health := file("t/health.proto", "t",
+				&descriptorpb.DescriptorProto{Name: proto.String("PingRequest")},
+				&descriptorpb.DescriptorProto{Name: proto.String("PingResponse")},
+			)
+			health.Service = []*descriptorpb.ServiceDescriptorProto{
+				service(name, "Ping", "t.PingRequest", "t.PingResponse"),
+			}
+
+			got := generates(t, f, contract(f), health)
+			for path := range want {
+				if got[path] != want[path] {
+					t.Errorf("%s is not as it is without the service:\n%s", path, got[path])
+				}
+			}
+			if len(got) != len(want) {
+				t.Errorf("%d files were written, want %d", len(got), len(want))
+			}
+		})
+	}
+}

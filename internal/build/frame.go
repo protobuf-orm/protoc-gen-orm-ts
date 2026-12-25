@@ -1,7 +1,6 @@
 package build
 
 import (
-	"fmt"
 	"io"
 	"path/filepath"
 	"strings"
@@ -74,11 +73,13 @@ func ParseFrame(p *protogen.Plugin, g *graph.Graph) (*Frame, error) {
 
 		f_ = f
 		for _, s := range f.Services {
-			// XxxService
-			name := string(s.Desc.Name())
-			name, ok := strings.CutSuffix(name, "Service")
-			if !ok {
-				panic(fmt.Sprintf("invalid name: %s", name))
+			// XxxService, which is how the contract of an entity names its
+			// service. Any other is somebody else's, in a file that happens to
+			// be generated with the entities, and is passed over; one named
+			// `Service` alone is the service of nothing.
+			name, ok := strings.CutSuffix(string(s.Desc.Name()), "Service")
+			if !ok || name == "" {
+				continue
 			}
 
 			// path/to/package/xxx_svc.g.proto
