@@ -204,7 +204,9 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 					k_target_name := build.PropName(k_target.Name())
 					switch k_target.Type() {
 					case ormpb.Type_TYPE_UUID:
-						f.P(`		`, "w."+name+"."+k_target_name, ` = uuid.u8_str(`, "v."+name+"?."+k_target_name, `)`)
+						// An edge that is not set has no key to convert, and
+						// nothing to write one into.
+						f.P(`		if(`, "v."+name, `) `, "w."+name+"."+k_target_name, ` = uuid.u8_str(`, "v."+name+"."+k_target_name, `)`)
 					}
 				}
 			}
@@ -241,7 +243,7 @@ func (a *App) xDefDb(f *protogen.GeneratedFile, info *build.EntityInfo) error {
 					y_name := build.PropName(y_key.Name())
 					switch y_key.Type() {
 					case ormpb.Type_TYPE_UUID:
-						f.P(`		`, "v."+name+"."+y_name, ` = uuid.str_u8(`, "v."+name+"?."+y_name, `)`)
+						f.P(`		if(`, "v."+name, `) `, "v."+name+"."+y_name, ` = uuid.str_u8(`, "v."+name+"."+y_name, `)`)
 					}
 				}
 			}

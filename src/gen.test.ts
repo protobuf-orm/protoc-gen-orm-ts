@@ -88,3 +88,28 @@ describe("names of more than one word", () => {
 		).rejects.toMatchObject(ConstraintError);
 	});
 });
+
+describe("an edge that is not set", () => {
+	const v = create(AccountSchema, {
+		accountId: U1,
+		emailAddress: "hal@example.com",
+		externalId: U2,
+		displayName: "HAL",
+	});
+
+	test("is stored and read", async () => {
+		const svc = open(AccountDb);
+		await svc._insert(v);
+		const ref = { key: { case: "accountId", value: U1 } } as const;
+		const w = await svc.get({ ref });
+		expect(w).toEqual(v);
+		expect(w.homeOrg).toBeUndefined();
+	});
+	// As a unique index of a database does not compare a row with NULL in it.
+	test("holds no place in a unique index", async () => {
+		const svc = open(AccountDb);
+		await svc._insert(v);
+		const other = { accountId: U3, emailAddress: "other", externalId: U4 };
+		await svc._insert(create(AccountSchema, { ...v, ...other }));
+	});
+});

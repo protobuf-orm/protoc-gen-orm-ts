@@ -26,14 +26,14 @@ export class TableService extends TableBase<Desc> implements Partial<AccountServ
 		if(k === undefined) throw this._err("invalid key", Code.InvalidArgument)
 		w.accountId = k
 		w.externalId = uuid.u8_str(v.externalId)
-		w.homeOrg.orgId = uuid.u8_str(v.homeOrg?.orgId)
+		if(v.homeOrg) w.homeOrg.orgId = uuid.u8_str(v.homeOrg.orgId)
 		return [k, v]
 	}
 
 	_hydrate(v: any): Account {
 		v.accountId = uuid.str_u8(v.accountId)
 		v.externalId = uuid.str_u8(v.externalId)
-		v.homeOrg.orgId = uuid.str_u8(v.homeOrg?.orgId)
+		if(v.homeOrg) v.homeOrg.orgId = uuid.str_u8(v.homeOrg.orgId)
 		return create(this._schema, v)
 	}
 

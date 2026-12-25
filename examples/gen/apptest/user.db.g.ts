@@ -25,13 +25,13 @@ export class TableService extends TableBase<Desc> implements Partial<UserService
 		const k = uuid.u8_str(v.id)
 		if(k === undefined) throw this._err("invalid key", Code.InvalidArgument)
 		w.id = k
-		w.tenant.id = uuid.u8_str(v.tenant?.id)
+		if(v.tenant) w.tenant.id = uuid.u8_str(v.tenant.id)
 		return [k, v]
 	}
 
 	_hydrate(v: any): User {
 		v.id = uuid.str_u8(v.id)
-		v.tenant.id = uuid.str_u8(v.tenant?.id)
+		if(v.tenant) v.tenant.id = uuid.str_u8(v.tenant.id)
 		return create(this._schema, v)
 	}
 
