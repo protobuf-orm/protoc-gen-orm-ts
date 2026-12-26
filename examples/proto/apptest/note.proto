@@ -1,0 +1,64 @@
+edition = "2023";
+
+package apptest;
+
+import "google/protobuf/timestamp.proto";
+import "orm.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "github.com/protobuf-orm/protoc-gen-orm-ts/internal/apptest";
+
+// Erased softly: the row stays, and says when it went.
+message Note {
+  bytes id = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+    default: ""
+  }];
+  string alias = 2 [(orm.field) = {default: ""}];
+  string serial = 3 [(orm.field) = {default: ""}];
+  string shelf = 4 [(orm.field) = {default: ""}];
+  google.protobuf.Timestamp date_erased = 13 [(orm.field) = {erased: {}}];
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      erase: {}
+    }
+    indexes: [
+      {
+        // Free again once its note is erased.
+        name: "by_alias"
+        refs: [
+          {
+            name: "alias"
+            number: 2
+          },
+          {
+            name: "shelf"
+            number: 4
+          }
+        ]
+        unique: true
+      },
+      {
+        // Taken for good.
+        name: "by_serial"
+        refs: [
+          {
+            name: "serial"
+            number: 3
+          },
+          {
+            name: "shelf"
+            number: 4
+          }
+        ]
+        unique: true
+        includes_erased: true
+      }
+    ]
+  };
+}

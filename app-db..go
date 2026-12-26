@@ -14,10 +14,10 @@ type DbOpts struct{}
 func (h *DbOpts) Run(ctx context.Context, p *protogen.Plugin, output string, frame *build.Frame) error {
 	app, err := app.New(output)
 	if err != nil {
-		return fmt.Errorf("initialize client app: %w", err)
+		return fmt.Errorf("initialize db app: %w", err)
 	}
 	if err := app.Run(ctx, p, frame); err != nil {
-		return fmt.Errorf("run schema app: %w", err)
+		return fmt.Errorf("run db app: %w", err)
 	}
 
 	return nil

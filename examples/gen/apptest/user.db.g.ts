@@ -13,7 +13,7 @@ type Desc = typeof UserSchema
 export type Db = DbOf<Desc>
 
 export const TableName = "apptest.User";
-export const Schema = "&id,[alias+tenant.id]" as const;
+export const Schema = "&id,&[alias+tenant.id]" as const;
 
 export class TableService extends TableBase<Desc> implements Partial<UserServiceClient> {
 	constructor(db: Db) {
@@ -25,13 +25,13 @@ export class TableService extends TableBase<Desc> implements Partial<UserService
 		const k = uuid.u8_str(v.id)
 		if(k === undefined) throw this._err("invalid key", Code.InvalidArgument)
 		w.id = k
-		w.tenant.id = uuid.u8_str(v.tenant?.id)
+		if(v.tenant) w.tenant.id = uuid.u8_str(v.tenant.id)
 		return [k, v]
 	}
 
 	_hydrate(v: any): User {
 		v.id = uuid.str_u8(v.id)
-		v.tenant.id = uuid.str_u8(v.tenant?.id)
+		if(v.tenant) v.tenant.id = uuid.str_u8(v.tenant.id)
 		return create(this._schema, v)
 	}
 
@@ -67,6 +67,7 @@ export class TableService extends TableBase<Desc> implements Partial<UserService
 					'alias': v.alias,
 					'tenant.id': uuid.u8_str(v.tenant?.key?.value),
 				}
+				if(q['tenant.id'] === undefined) return Promise.reject(this._err("invalid key", Code.InvalidArgument));
 				return this._query(t => t.where(q).first());
 			}
 

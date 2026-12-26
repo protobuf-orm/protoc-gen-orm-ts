@@ -1,0 +1,118 @@
+edition = "2023";
+
+package names;
+
+import "orm.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "github.com/protobuf-orm/protoc-gen-orm-ts/internal/names";
+
+// Entities whose names mean something else where the plugin writes them.
+
+// A word of the language, as the constant `client.g.ts` has for the service.
+message Class {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Default {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Delete {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Function {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Await {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Arguments {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Undefined {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+
+// Another constant of `client.g.ts`.
+message Queries {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+
+// What `db.g.ts` exports.
+message Db {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message DbClient {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+
+// What a `<entity>.db.g.ts` exports, or imports.
+message TableName {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message TableService {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message TableBase {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Schema {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Desc {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Key {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Code {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message DbOf {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message EntityOf {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message ValueOf {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message MessageInitShape {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+
+// What it takes to be a global.
+message Promise {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+
+// What protobuf-es calls something else itself.
+message Object {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
+message Partial {
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID, key: true, default: ""}];
+  option (orm.message) = {rpc: {add: {}, get: {}, patch: {}, erase: {}}};
+}
