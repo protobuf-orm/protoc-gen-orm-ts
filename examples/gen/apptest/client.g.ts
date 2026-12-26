@@ -52,7 +52,7 @@ export const queries = {
 					alias: v.alias,
 					tenant: v.tenant && {key:{case: "id", value: v.tenant.id}},
 				}
-			}}
+			}},
 		],
 		rpc: {
 			add: {
