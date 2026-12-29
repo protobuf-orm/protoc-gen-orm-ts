@@ -42,9 +42,9 @@ import type { KeyValue, Store } from '../store/index.js'
 /** AnyQueries is these queries whatever a write of them remembers and may say. */
 type AnyQueries = Queries<any, any>
 
-/** App is what a page reads through. `Q` is its queries, where they are a class of its own. */
-export interface App<Q extends AnyQueries = Queries> {
-	readonly store: Store
+/** App is what a page reads through. `Q` is its queries and `S` its store, where they are classes of its own. */
+export interface App<Q extends AnyQueries = Queries, S extends Store = Store> {
+	readonly store: S
 	readonly queries: Q
 }
 
@@ -240,25 +240,35 @@ export type CallOptsOf<Q extends AnyQueries> = NonNullable<Parameters<Q['call']>
 /** WriteOf is a kept write as these queries answer with one. */
 export type WriteOf<Q extends AnyQueries> = ReturnType<Q['writes']>[number]
 
-/** Hooks is this module's hooks, for an app whose queries are a class of its own. */
+/** Hooks is this module's hooks, for an app whose queries or store are a class of its own. */
 export interface Hooks<A extends App<AnyQueries>> {
+	/** Puts the app's store and queries in reach of the tree under it. */
 	Provider(props: { app: A; children?: ReactNode }): ReactNode
+	/** The app this tree was given. */
 	useApp(): A
+	/** Reads one RPC, and draws again when what it answered with changes. */
 	useQuery: typeof useQuery
+	/** A write that puts what it answered with where everything reading will see it. */
 	useCall<I extends DescMessage, O extends DescMessage>(method: DescMethodUnary<I, O>): Call<I, O, CallOptsOf<A['queries']>>
+	/** One row straight from the store, by its key or the text of it. */
 	useRow: typeof useRow
+	/** Every write that is kept, waiting or refused. */
 	useWrites(): readonly WriteOf<A['queries']>[]
 }
 
 /**
  * hooksOf is the hooks above, typed for one app:
  *
- *   export interface App extends Base<MyQueries> {}
+ *   export interface App extends Base<MyQueries, MyStore> {}
  *   export const { Provider, useApp, useCall, useQuery, useRow, useWrites } = hooksOf<App>()
  *
  * What a caller may say of a write and what a kept one shows are read off the
  * class, so a subclass that overrides `call` or `writes` is typed by what it
- * says there.
+ * says there. That is also how it leaves out an option of [CallOpts] it does not
+ * offer.
+ *
+ * An editor shows no comment on a name taken out of an object as above. One that
+ * is to have its own is exported by itself: `export const useCall = hooks.useCall`.
  *
  * They are the same functions over the same context, and only their types
  * differ: a component of the framework's and one written against this module

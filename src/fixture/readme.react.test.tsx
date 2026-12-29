@@ -60,7 +60,7 @@ it('draws a list and adds to it', async () => {
 })
 
 it('types the hooks for queries of a framework\'s own', () => {
-	class MyQueries extends Queries<string, { reason: string }> {}
+	class MyQueries extends Queries<string, { note: string }> {}
 
 	interface MyApp extends App<MyQueries> {}
 	const { useApp, useCall, useWrites } = hooksOf<MyApp>()
@@ -68,7 +68,7 @@ it('types the hooks for queries of a framework\'s own', () => {
 	expectTypeOf(useApp).returns.toEqualTypeOf<MyApp>()
 	expectTypeOf(useWrites).returns.toEqualTypeOf<ReturnType<MyQueries['writes']>>()
 	const said = (add: ReturnType<typeof useCall<typeof ItemService.method.add.input, typeof ItemService.method.add.output>>) => add.call
-	expectTypeOf(said).returns.parameter(1).toEqualTypeOf<(CallOpts & { reason: string }) | undefined>()
+	expectTypeOf(said).returns.parameter(1).toEqualTypeOf<(CallOpts & { note: string }) | undefined>()
 })
 
 it('is what the README shows', () => {

@@ -141,8 +141,8 @@ it('says why a write was made, and follows a stream', async () => {
 	const queries = new Queries(store, transport, {
 		context: {
 			// What a caller may say of a write, and what is kept of it.
-			meta: (said: { reason: string } | undefined) => said?.reason,
-			headers: (call) => (call.kind === 'write' && call.meta !== undefined ? { 'x-reason': call.meta } : {}),
+			meta: (said: { note: string } | undefined) => said?.note,
+			headers: (call) => (call.kind === 'write' && call.meta !== undefined ? { 'x-note': call.meta } : {}),
 		},
 		live: {
 			// A list is watched by whatever this server has for it. A change is the whole row, or none for one that is gone.
@@ -163,9 +163,9 @@ it('says why a write was made, and follows a stream', async () => {
 	await until(() => list().data?.items[0]?.name === 'hand saw')
 	expect(list().live).toBe(true)
 
-	await queries.call(ItemService.method.erase, { key: { case: 'id', value: id } }, { reason: 'broken' })
+	await queries.call(ItemService.method.erase, { key: { case: 'id', value: id } }, { note: 'broken' })
 
-	expect(server.way.heads[server.way.calls.indexOf('Erase')]).toMatchObject({ 'x-reason': 'broken' })
+	expect(server.way.heads[server.way.calls.indexOf('Erase')]).toMatchObject({ 'x-note': 'broken' })
 	expect(list().data?.items).toEqual([])
 	queries.close()
 })

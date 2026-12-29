@@ -518,7 +518,7 @@ describe('a mirror another page holds', () => {
 		// The store goes on in memory, and what needs the disk says why it
 		// cannot have it.
 		expect(a.row(Item.typeName, v.id)).toBeDefined()
-		await expect(a.writes.add({ id: 'x', method: 'app.RobotService/Add', input: new Uint8Array(), at: 0 })).rejects.toThrow(
+		await expect(a.writes.add({ id: 'x', method: 'fixture.ItemService/Add', input: new Uint8Array(), at: 0 })).rejects.toThrow(
 			/let go/,
 		)
 	})
