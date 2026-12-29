@@ -1,0 +1,24 @@
+edition = "2023";
+
+package fixture;
+
+import "fixture/fixture.proto";
+import "fixture/fixture_svc.g.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "github.com/protobuf-orm/protoc-gen-orm-ts/internal/fixture";
+
+// CatalogService is written by hand: the contract has no verb that answers a
+// set, so an app declares its own.
+service CatalogService {
+  rpc List(CatalogListRequest) returns (CatalogListResponse);
+}
+
+message CatalogListRequest {
+  ShelfRef shelf = 1;
+  ItemSelect select = 2;
+}
+
+message CatalogListResponse {
+  repeated Item items = 1;
+}

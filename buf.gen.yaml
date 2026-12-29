@@ -1,0 +1,19 @@
+# The fixture the tests run on, from its schema to the code they import.
+#
+# The first plugin writes the service contract beside the schema, where the
+# second reads it. Plugins of one run all read the inputs as they were when it
+# started, so a schema that changed is generated twice: the second run is the
+# one that reads the new contract. The outputs are committed, and a run over
+# them as they are changes nothing.
+version: v2
+inputs:
+  - directory: ./proto
+plugins:
+  - local: [go, run, "github.com/protobuf-orm/protoc-gen-orm-service@3bd88e11a67bc25232827dfd1bff7e08eb26c0b7"]
+    out: ./proto
+  - local: ./node_modules/.bin/protoc-gen-es
+    out: ./src/fixture/gen
+    include_imports: true
+    opt:
+      - target=ts
+      - import_extension=js

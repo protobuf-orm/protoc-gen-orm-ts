@@ -1,0 +1,18 @@
+{
+	// What ships. It is also what `npm install` of this repository runs, by the
+	// `prepare` script, so it needs nothing but the packages in the lock. The
+	// sources are inside the maps, since they are not beside them once packed.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": false,
+		"rootDir": "src",
+		"outDir": "dist",
+		"sourceMap": true,
+		"inlineSources": true
+	},
+	"exclude": [
+		"src/fixture",
+		"src/**/*.test.ts",
+		"src/**/*.test.tsx"
+	]
+}

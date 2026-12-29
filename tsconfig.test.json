@@ -1,0 +1,19 @@
+{
+	// The tests, which run in Node with a browser's database under them.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"lib": [
+			"ES2022",
+			"DOM"
+		],
+		"types": [
+			"node"
+		],
+		"declaration": false
+	},
+	"include": [
+		"src/**/*.test.ts",
+		"src/**/*.test.tsx"
+	],
+	"exclude": []
+}
