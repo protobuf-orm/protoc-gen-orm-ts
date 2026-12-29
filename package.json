@@ -36,6 +36,10 @@
 			"types": "./dist/query/index.d.ts",
 			"import": "./dist/query/index.js"
 		},
+		"./faults": {
+			"types": "./dist/faults.d.ts",
+			"import": "./dist/faults.js"
+		},
 		"./react": {
 			"types": "./dist/react/index.d.ts",
 			"import": "./dist/react/index.js"

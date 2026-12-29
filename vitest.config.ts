@@ -12,6 +12,7 @@ export default defineConfig({
 			{ find: /^@protobuf-orm\/runtime\/store$/, replacement: src('store/index.ts') },
 			{ find: /^@protobuf-orm\/runtime\/store\/idb$/, replacement: src('store/idb.ts') },
 			{ find: /^@protobuf-orm\/runtime\/query$/, replacement: src('query/index.ts') },
+			{ find: /^@protobuf-orm\/runtime\/faults$/, replacement: src('faults.ts') },
 			{ find: /^@protobuf-orm\/runtime\/react$/, replacement: src('react/index.ts') },
 		],
 	},
