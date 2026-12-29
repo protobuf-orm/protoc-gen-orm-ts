@@ -30,7 +30,7 @@ export type Calling<M> =
  * ([CallOpts]), and `M` what is kept of it: the engine carries both and reads
  * neither.
  */
-export interface CallContext<M = undefined, O = unknown> {
+export interface CallContext<M = unknown, O = unknown> {
 	/**
 	 * What a write made now is to remember, from what its caller said.
 	 *

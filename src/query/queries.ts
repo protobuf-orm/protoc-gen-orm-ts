@@ -263,7 +263,7 @@ export interface Write<M = unknown> {
  * errors are read by gRPC's codes, and any write may wait, beside the store's
  * rows.
  */
-export interface QueriesOpts<M = undefined, O = unknown> {
+export interface QueriesOpts<M = unknown, O = unknown> {
 	readonly context?: CallContext<M, O>
 	readonly live?: LiveSource
 
@@ -327,7 +327,7 @@ export interface SubscribeOpts {
  * `M` is what a kept write remembers and `O` what a caller may say of one; both
  * are the [CallContext]'s.
  */
-export class Queries<M = undefined, O = unknown> {
+export class Queries<M = unknown, O = unknown> {
 	private readonly store: Store<M>
 	private readonly context: CallContext<M, O>
 	private readonly faults: Faults
