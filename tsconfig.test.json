@@ -15,7 +15,9 @@
 		"paths": {
 			"@protobuf-orm/runtime": ["./src/index.ts"],
 			"@protobuf-orm/runtime/store": ["./src/store/index.ts"],
-			"@protobuf-orm/runtime/store/idb": ["./src/store/idb.ts"]
+			"@protobuf-orm/runtime/store/idb": ["./src/store/idb.ts"],
+			"@protobuf-orm/runtime/query": ["./src/query/index.ts"],
+			"@protobuf-orm/runtime/react": ["./src/react/index.ts"]
 		}
 	},
 	"include": [
