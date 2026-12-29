@@ -187,8 +187,12 @@ requests are made with a client of your own.
 
 ### Install
 
-It is not on npm, and will not be while its API is still moving. Install it from
-this repository, at a commit:
+It is not on npm, and will not be while its API is still moving. The
+`@protobuf-orm/runtime` that npm does have, `0.0.1`, is the package of
+[`protoc-gen-orm-ts-dexie`](https://github.com/protobuf-orm/protoc-gen-orm-ts-dexie),
+an earlier design that is archived: `npm install @protobuf-orm/runtime` gets that
+one, which has none of what is described here. Install this one from this
+repository, at a commit:
 
 ```sh
 npm install 'github:protobuf-orm/protoc-gen-orm-ts#<commit>' @bufbuild/protobuf
