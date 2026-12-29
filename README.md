@@ -187,7 +187,8 @@ requests are made with a client of your own.
 
 ### Install
 
-It is not on npm yet. Install it from this repository, at a commit:
+It is not on npm, and will not be while its API is still moving. Install it from
+this repository, at a commit:
 
 ```sh
 npm install 'github:protobuf-orm/protoc-gen-orm-ts#<commit>' @bufbuild/protobuf
@@ -196,10 +197,27 @@ npm install @connectrpc/connect react   # for `/query`, and for `/react`
 
 npm builds it as it installs. That needs neither Go nor buf.
 
+npm 12 takes nothing from git unless it is told to, and refuses the above with
+`EALLOWGIT`. Give the command `--allow-git=root`, or write `allow-git=root` in the
+project's `.npmrc`, which `npm ci` reads as well. `root` allows what the project's
+own `package.json` names and nothing that a dependency of it does.
+
+Take the plugin at the same commit, `go get github.com/protobuf-orm/protoc-gen-orm-ts@<commit>`:
+the declarations it writes are in the shape that commit's package reads, and
+until there is a release nothing but the two commits says which goes with which.
+
+A framework over the package that is itself published can carry it inside its own
+package (`bundleDependencies`) and export it again under a path of its own, which
+the declarations then import from (`runtime=`, above). Whoever installs the
+framework takes nothing from git and has one copy.
+
 An app that has the package, or a framework over it, as a linked directory and not
 an install needs `resolve: { dedupe: ['react', 'react-dom', '@protobuf-orm/runtime'] }`
 in its Vite or Vitest config, or the hooks may meet a second `react` or a second copy
-of the package and not see the `Provider`.
+of the package and not see the `Provider`. Under Vitest it needs
+`server: { deps: { inline: ['@protobuf-orm/runtime'] } }` under `test` too: Vitest
+leaves what is in a `node_modules` to Node, which looks for `react` from where the
+package's files are and dedupes nothing.
 
 ### The contract
 
