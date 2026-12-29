@@ -24,3 +24,37 @@ jobs:
       - run: go vet ./...
       - run: gofmt -l . | tee /dev/stderr | (! read)
       - run: go test ./... -count=1
+
+  # The runtime, and the fixture its tests run on, which is what the plugin of
+  # this same commit writes.
+  ts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+
+      # Only what follows needs these: npm builds the package by itself for
+      # whoever installs it from this repository.
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: bufbuild/buf-action@v1
+        with:
+          setup_only: true
+
+      # From nothing, so that no output is there because it was committed.
+      - run: rm -rf src/fixture/gen proto/fixture/*_svc.g.proto
+      - run: npm run gen
+
+      # A file that was never committed is in no diff until it is added.
+      - run: git add --intent-to-add .
+      - run: git diff --exit-code

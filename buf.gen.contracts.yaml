@@ -1,0 +1,16 @@
+# The first half of `npm run gen`: the service contracts, beside the schema,
+# where `buf.gen.yaml` reads them.
+#
+# Plugins of one run all read the inputs as they were when it started, so the
+# contracts have a run of their own. It is given the schema alone: what is
+# written over the contracts by hand imports them, and would not compile while
+# they are not there.
+version: v2
+inputs:
+  - directory: ./proto
+    paths:
+      - ./proto/fixture/fixture.proto
+plugins:
+  # The version is the one in go.mod, which the plugin's tests use too.
+  - local: [go, run, github.com/protobuf-orm/protoc-gen-orm-service]
+    out: ./proto

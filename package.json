@@ -47,6 +47,7 @@
 		"check": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
 		"test": "vitest run",
 		"test:watch": "vitest",
+		"gen": "buf generate --template buf.gen.contracts.yaml && buf generate",
 		"prepare": "npm run build"
 	},
 	"peerDependencies": {
