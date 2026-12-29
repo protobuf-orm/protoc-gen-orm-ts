@@ -109,7 +109,8 @@ plugins:
 
 All plugins of one invocation read the inputs as they were when it started, so
 contracts that were just written are read by the next: run `buf generate` twice,
-or write the contracts by a template of their own. Without its contract an
+or write the contracts by a template of their own, as this repository does for its
+tests (`buf.gen.contracts.yaml`, then `buf.gen.yaml`). Without its contract an
 entity that asks for verbs has no `ref`, `select` or `service`, and the plugin
 says so on its standard error.
 
@@ -163,9 +164,135 @@ The names protoc-gen-es gives things are its rules, mirrored in `internal/es`.
 
 ## The runtime
 
-<!-- TODO: the documentation of @protobuf-orm/runtime goes here. -->
+`@protobuf-orm/runtime` has no code for any one entity. A protobuf-es descriptor
+says what fields a message has. It does not say which of them is the key, which
+is the version, or which are edges, and that is what the declarations in
+`entities.g.ts` are for.
 
-To be written.
+```
+entities.g.ts + *_pb.ts ── @protobuf-orm/runtime ──> refs, patches, a local store
+```
+
+| Import | What it has |
+| --- | --- |
+| `@protobuf-orm/runtime` | The contract: the key of a row, its refs, its patches. Pure functions. |
+| `@protobuf-orm/runtime/store` | The store: one copy of each row, in memory, for one caller. |
+| `@protobuf-orm/runtime/store/idb` | The mirror of a store on IndexedDB. |
+
+It sends nothing: requests are made with a client of your own. The query layer
+and the React bindings are being moved in next.
+
+### Install
+
+It is not on npm yet. Install it from this repository, at a commit:
+
+```sh
+npm install 'github:protobuf-orm/protoc-gen-orm-ts#<commit>' @bufbuild/protobuf
+```
+
+npm builds it as it installs. That needs neither Go nor buf.
+
+### The contract
+
+The examples are over the schema in [`proto/fixture`](proto/fixture), and are run
+by [`src/fixture/readme.test.ts`](src/fixture/readme.test.ts). They share this:
+
+```ts
+import { create } from '@bufbuild/protobuf'
+import { timestampFromDate } from '@bufbuild/protobuf/wkt'
+import { entityMap, keyOf, patchOf, picks, refOf, uuid } from '@protobuf-orm/runtime'
+import { digest, Store } from '@protobuf-orm/runtime/store'
+import { deleteOtherDisks, openDisk } from '@protobuf-orm/runtime/store/idb'
+
+import { entities, Item } from './gen/entities.g.js'
+import { ItemSchema, type Item as ItemMessage } from './gen/fixture/fixture_pb.js'
+import { ItemPatchRequestSchema, ItemSelectSchema } from './gen/fixture/fixture_svc.g_pb.js'
+
+const id = uuid.bytes('6f1c1f0e-3f52-4a57-9d0b-0c1f3c1b7a11')!
+const item = create(ItemSchema, {
+	id,
+	name: 'saw',
+	keeper: 'ann',
+	dateUpdated: timestampFromDate(new Date('2026-01-01T00:00:00Z')),
+})
+```
+
+A row is named, compared and patched from its declaration:
+
+```ts
+const key = keyOf(Item, item) // '6f1c1f0e3f524a579d0b0c1f3c1b7a11'
+const ref = refOf(Item, item) // an ItemRef: { key: { case: 'id', value: id } }
+const same = picks(Item, ref, item, entityMap(entities)) // true
+
+// An ItemPatchRequest: the ref, the new name, `binNull`, and the version `item`
+// holds, so that the server refuses it if the row has moved since.
+const patch = patchOf(Item, ItemPatchRequestSchema, item, { name: 'hand saw' }, { clear: ['bin'] })
+```
+
+`refOf` takes a key as well as a row, and `refsOf` answers every ref a row has:
+by its key, its unique fields and its unique indexes. With `force: true`, `patchOf`
+writes whatever version the row is at.
+
+### The store
+
+A store holds rows and not replies: a neighbour nested in a reply becomes a row of
+its own, and of two answers about one row the later version is kept. Reading it is
+synchronous. `identity` says whose rows these are; `token` here is a string that
+differs between callers, such as their credential, and only its digest is kept.
+
+```ts
+const store = Store.open(entities, { name: 'workshop', identity: await digest(token) })
+const stop = store.subscribe([store.rowKey(Item.typeName, id)], () => console.log('the item changed'))
+
+// The reply to a request with no select is the whole row.
+store.put(Item.typeName, item)
+
+// The reply to one with a select is written as what was asked for.
+const select = create(ItemSelectSchema, { name: true, dateUpdated: true })
+const reply = create(ItemSchema, { id, name: 'hand saw', dateUpdated: timestampFromDate(new Date()) })
+store.answer(Item.typeName, { schema: ItemSelectSchema, select }, reply)
+
+const held = store.get<ItemMessage>(Item.typeName, id)
+held?.name // 'hand saw'
+held?.keeper // 'ann', which the select did not ask for
+
+stop()
+```
+
+Select the version whenever an entity has one. Without it an answer cannot be
+ordered against the row that is held.
+
+### The mirror
+
+With a `disk`, the rows are copied to IndexedDB, and a reloaded page starts with
+them. `prefix` is what the names of the databases begin with, `orm` when it is left
+out. This one is `acme/workshop:<identity>`.
+
+```ts
+const at = { name: 'workshop', identity: await digest(token), prefix: 'acme' }
+const store = Store.open(entities, { ...at, disk: await openDisk(entities, at) })
+await store.hydrate() // the rows the last page held
+void deleteOtherDisks(at) // what other callers left in this browser
+
+store.put(Item.typeName, item) // written to the mirror behind this call
+await store.close() // once the mirror has it; `store.forget()` first, to sign out
+```
+
+A row last written over a week ago is dropped, and so is every row when the schema
+changes; `openDisk` takes another `keep`.
+
+### Development
+
+```sh
+npm ci
+npm run check
+npm test
+npm run gen   # needs Go and buf
+```
+
+`npm run gen` writes the contracts of the fixture (`buf.gen.contracts.yaml`), then
+its TypeScript with this repository's own plugin (`buf.gen.yaml`). The outputs are
+committed, and CI refuses a difference.
 
 ## License
 

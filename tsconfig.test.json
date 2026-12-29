@@ -9,7 +9,14 @@
 		"types": [
 			"node"
 		],
-		"declaration": false
+		"declaration": false,
+		// The package by its own name, as its sources: the README's example is
+		// one of the tests, and imports what a reader would.
+		"paths": {
+			"@protobuf-orm/runtime": ["./src/index.ts"],
+			"@protobuf-orm/runtime/store": ["./src/store/index.ts"],
+			"@protobuf-orm/runtime/store/idb": ["./src/store/idb.ts"]
+		}
 	},
 	"include": [
 		"src/**/*.test.ts",
