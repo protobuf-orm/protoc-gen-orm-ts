@@ -1,0 +1,15 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": false,
+		"rootDir": "src",
+		"outDir": "dist",
+		"declarationMap": true,
+		"sourceMap": true
+	},
+	"exclude": [
+		"src/fixture",
+		"src/**/*.test.ts",
+		"src/**/*.test.tsx"
+	]
+}

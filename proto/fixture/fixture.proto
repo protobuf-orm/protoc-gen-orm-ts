@@ -1,0 +1,283 @@
+edition = "2023";
+
+package fixture;
+
+import "google/protobuf/timestamp.proto";
+import "orm.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "github.com/protobuf-orm/protoc-gen-orm-ts/internal/fixture";
+
+// What the runtime is tested on. Each entity is here for what it lets a test
+// say that the others do not.
+
+// Shelf is the plain one: a UUID key, a version and every verb. It also has a
+// field that says it is erased, and a list edge.
+message Shelf {
+  bytes id = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+    default: ""
+  }];
+
+  string name = 2 [(orm.field) = {unique: true}];
+
+  map<string, string> labels = 3;
+
+  // The other side of Item.shelf, which no column of a shelf holds.
+  repeated Item items = 4 [(orm.edge) = {
+    from: {
+      name: "shelf"
+      number: 2
+    }
+  }];
+
+  google.protobuf.Timestamp date_erased = 13 [(orm.field) = {
+    erased: {}
+  }];
+  google.protobuf.Timestamp date_updated = 14 [(orm.field) = {
+    version: {}
+  }];
+
+  option (orm.message) = {
+    rpc: {
+      add: {
+        many: {}
+      }
+      get: {}
+      patch: {}
+      apply: {}
+      erase: {}
+    }
+  };
+}
+
+// Bin has no version, and an edge to itself.
+message Bin {
+  bytes id = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+    default: ""
+  }];
+
+  Shelf shelf = 2 [(orm.edge) = {}];
+  Bin within = 3 [(orm.edge) = {nullable: true}];
+  string name = 4;
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      erase: {}
+    }
+  };
+}
+
+// Item has an edge it always has and one it may not, a time that may be unset,
+// a oneof, a message kept as JSON, and each way of being named: its key, a
+// unique field, and a unique index over an edge and a field.
+message Item {
+  bytes id = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+    default: ""
+  }];
+
+  Shelf shelf = 2 [(orm.edge) = {}];
+  Bin bin = 3 [(orm.edge) = {nullable: true}];
+
+  string name = 4;
+  string keeper = 5;
+  string serial = 6 [
+    features.field_presence = EXPLICIT,
+    (orm.field) = {
+      unique: true
+      nullable: true
+    }
+  ];
+
+  oneof spot {
+    string aisle = 7 [(orm.field) = {nullable: true}];
+    int32 drawer = 8 [(orm.field) = {nullable: true}];
+  }
+
+  Size size = 9 [(orm.field) = {
+    type: TYPE_JSON
+    nullable: true
+  }];
+
+  google.protobuf.Timestamp date_checked = 13 [(orm.field) = {nullable: true}];
+  google.protobuf.Timestamp date_updated = 14 [(orm.field) = {
+    version: {}
+  }];
+
+  // Named as a field that is not unique by itself, which the contract allows.
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      apply: {}
+      erase: {}
+    }
+    indexes: [
+      {
+        name: "name"
+        unique: true
+        refs: [
+          {
+            name: "name"
+            number: 4
+          },
+          {
+            name: "shelf"
+            number: 2
+          }
+        ]
+      }
+    ]
+  };
+}
+
+// Size is no entity: it is kept inside the row that has it. Its fields have
+// explicit presence, so one that was not said reads as its default.
+message Size {
+  double width = 1 [features.field_presence = EXPLICIT];
+  double depth = 2 [features.field_presence = EXPLICIT];
+}
+
+// Trace has bytes the schema says are a UUID beside bytes of the same length
+// that are not one.
+message Trace {
+  bytes id = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+    default: ""
+  }];
+
+  bytes actor_id = 2 [(orm.field) = {type: TYPE_UUID}];
+  bytes trace_id = 3;
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+    }
+  };
+}
+
+// Badge is keyed by a UUID that is not called `id`.
+message Badge {
+  bytes ident = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+    default: ""
+  }];
+
+  string label = 2;
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      erase: {}
+    }
+  };
+}
+
+// Locker is keyed by a string.
+message Locker {
+  string code = 1 [(orm.field) = {key: true}];
+
+  string label = 2;
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      erase: {}
+    }
+  };
+}
+
+// Ticket is keyed by an integer no JavaScript number holds.
+message Ticket {
+  int64 number = 1 [(orm.field) = {key: true}];
+
+  string label = 2;
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      erase: {}
+    }
+  };
+}
+
+enum Weekday {
+  WEEKDAY_UNSPECIFIED = 0;
+  WEEKDAY_MONDAY = 1;
+  WEEKDAY_TUESDAY = 2;
+}
+
+// Shift is keyed by an enum.
+message Shift {
+  Weekday day = 1 [(orm.field) = {key: true}];
+
+  string label = 2;
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      erase: {}
+    }
+  };
+}
+
+// Holder names one of each by its key, and is named by one of them.
+message Holder {
+  bytes id = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+    default: ""
+  }];
+
+  Badge badge = 2 [(orm.edge) = {nullable: true}];
+  Locker locker = 3 [(orm.edge) = {nullable: true}];
+  Ticket ticket = 4 [(orm.edge) = {nullable: true}];
+  Shift shift = 5 [(orm.edge) = {nullable: true}];
+
+  string name = 6;
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      erase: {}
+    }
+    indexes: [
+      {
+        name: "by_locker"
+        unique: true
+        refs: [
+          {
+            name: "locker"
+            number: 3
+          },
+          {
+            name: "name"
+            number: 6
+          }
+        ]
+      }
+    ]
+  };
+}
