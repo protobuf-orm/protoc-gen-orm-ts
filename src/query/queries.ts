@@ -60,7 +60,7 @@ import { Code, ConnectError, createClient, type CallOptions, type Transport } fr
 import type { Entities, EntityDesc } from '../desc.js'
 import { fieldOf, isBytes, read } from '../field.js'
 import { key, keyOf as keyOfRow, type KeyValue } from '../key.js'
-import { keyIn, refOf } from '../ref.js'
+import { keyIn, picks, refOf } from '../ref.js'
 import { versioned, type Selected } from '../select.js'
 import type { Queued } from '../store/disk.js'
 import type { Key, Store } from '../store/store.js'
@@ -339,8 +339,8 @@ export class Queries<M = unknown, O = unknown> {
 	private readonly live = new Map<string, Live>()
 	private readonly clients = new Map<DescService, Record<string, unknown>>()
 
-	/** Which entities each method answers with a set of; see [Queries.setsOf]. */
-	private readonly sets = new Map<DescMethod, ReadonlySet<string>>()
+	/** Which entities each method answers with; see [Queries.answersOf]. */
+	private readonly answers = new Map<DescMethod, Touched>()
 
 	/** Which message types are entities, by full name: the store's, since that is where their rows go. */
 	private readonly entities: Entities
@@ -494,9 +494,15 @@ export class Queries<M = unknown, O = unknown> {
 	 *
 	 * A removal is the one write whose answer names no row -- `Erase` answers
 	 * with whether this call erased, not with what it erased -- so the subject
-	 * is read from the request: `Erase` names a row, and a row erased is gone
-	 * here at once. Anything else that removes -- an app's own `Deactivate` --
-	 * says so with `store.apply`.
+	 * is read from the request: `Erase` names a row, by its key or by anything
+	 * else that is unique, and the row it names is gone here at once. Where the
+	 * store cannot tell which row that is, whatever draws one of that entity is
+	 * read again; see [Queries.erased]. Anything else that removes -- an app's
+	 * own `Deactivate` -- says so with `store.apply`.
+	 *
+	 * Refused `Canceled` once the caller is done, with [Store.forget] or
+	 * [Queries.close], and then nothing is sent. A call that was on its way by
+	 * then is refused as well, and may have been made.
 	 *
 	 * What `opts` says of the write goes on its own call. The reads this layer
 	 * makes after it -- the lists read again -- say nothing of it: they are not
@@ -507,6 +513,8 @@ export class Queries<M = unknown, O = unknown> {
 		input: MessageInitShape<I>,
 		opts?: CallOpts & O,
 	): Promise<MessageShape<R>> {
+		// Before anything is asked of the context, whose caller this no longer is.
+		if (this.closed || this.store.writes.closed) throw new ConnectError('query: this operator is done', Code.Canceled)
 		const meta = this.context.meta(opts)
 		const req = create(method.input, input) as Message
 		const res = (await this.invoke(method as DescMethod, req, this.context.headers({ kind: 'write', meta }), opts?.transport)) as Message
@@ -737,6 +745,9 @@ export class Queries<M = unknown, O = unknown> {
 		v.read = undefined
 		this.pace(v)
 
+		const named = this.named(v)
+		const was = named?.key === undefined ? undefined : this.store.row(named.typeName, named.key)
+
 		let answered = false
 		let wait = 0
 		try {
@@ -762,6 +773,14 @@ export class Queries<M = unknown, O = unknown> {
 			if (gen !== v.gen) return
 			wait = this.faults.retryAfter(err) ?? 0
 
+			// There is no such row, which is an answer about the row and not a
+			// failure to get one: what an earlier read drew is let go.
+			const none = named !== undefined && ConnectError.from(err).code === Code.NotFound
+			if (none) {
+				v.res = undefined
+				this.store.setBlob(v.key, undefined)
+			}
+
 			// Only a read nothing is open behind, and only the server's failure:
 			// a stream that is still open says when it ends, and an answer this
 			// side could not take is the same answer next time.
@@ -773,6 +792,13 @@ export class Queries<M = unknown, O = unknown> {
 			// every time one goes out.
 			if (!(mine && v.entry.live === false && comesBack(this.faults.fate(err)))) this.settle(v, 'error', err)
 			if (mine) this.lost(v, err, true)
+
+			// Asked for by its key, the row goes from every answer, unless
+			// something has written it since this was asked. Under another
+			// name it may be there still, renamed.
+			if (none && was !== undefined && this.store.row(named.typeName, named.key!) === was) {
+				this.store.apply(named.typeName, [{ key: named.key! }])
+			}
 		} finally {
 			if (gen === v.gen) {
 				v.read = Date.now() + wait
@@ -818,22 +844,20 @@ export class Queries<M = unknown, O = unknown> {
 
 	/**
 	 * landed is the answer to a write put where everything reading will see
-	 * it, and answers with the entities whose lists it may have moved.
+	 * it, and answers with what is to be read again for it.
 	 *
 	 * A removal is the one write whose answer names no row -- see
 	 * [Queries.call] -- so its subject is read from the request.
 	 */
-	private landed(method: DescMethod, req: Message, res: Message): Set<string> {
-		const touched = new Set<string>()
-		for (const r of this.absorb(method.output, res, this.asked(method, req))) touched.add(r.typeName)
+	private landed(method: DescMethod, req: Message, res: Message): Touched {
+		const touched: Touched = { sets: new Set(), rows: new Set() }
+		for (const r of this.absorb(method.output, res, this.asked(method, req))) touched.sets.add(r.typeName)
 
-		const gone = this.erased(method, req)
+		const gone = this.erased(method, req, res)
 		if (gone !== undefined) {
-			// The key is there only when the row was named by it. A ref by a
-			// unique field says which row to the server and not to this, and the
-			// re-read after is what takes it off the screen.
 			if (gone.key !== undefined) this.store.apply(gone.typeName, [{ key: gone.key }])
-			touched.add(gone.typeName)
+			else touched.rows.add(gone.typeName)
+			touched.sets.add(gone.typeName)
 		}
 
 		return touched
@@ -876,7 +900,7 @@ export class Queries<M = unknown, O = unknown> {
 			return
 		}
 
-		const touched = new Set<string>()
+		const touched: Touched = { sets: new Set(), rows: new Set() }
 		let sent = false
 		try {
 			for (const w of q.all()) {
@@ -931,7 +955,9 @@ export class Queries<M = unknown, O = unknown> {
 				await q.drop(w.id)
 				// An answer for A must never populate B's cache, including an Add retry's Get.
 				if (!this.closed && !this.store.writes.closed && this.owns(w)) {
-					for (const t of this.landed(method, req, got)) touched.add(t)
+					const { sets, rows } = this.landed(method, req, got)
+					for (const t of sets) touched.sets.add(t)
+					for (const t of rows) touched.rows.add(t)
 				}
 			}
 		} finally {
@@ -954,7 +980,7 @@ export class Queries<M = unknown, O = unknown> {
 		w: Queued<M>,
 	): Promise<Message | ConnectError | undefined> {
 		try {
-			return (await this.invoke(method, req, headers)) as Message
+			return (await this.invoke(method, req, headers, undefined, this.queue.writes)) as Message
 		} catch (err) {
 			if (this.faults.unjudged(err)) {
 				await this.hold(err)
@@ -1017,7 +1043,7 @@ export class Queries<M = unknown, O = unknown> {
 		if (id === '' || get === undefined || desc.ref === undefined) return undefined
 
 		try {
-			const row = (await this.invoke(get, create(get.input, { ref: refOf(desc, id) } as never) as Message, headers)) as Message
+			const row = (await this.invoke(get, create(get.input, { ref: refOf(desc, id) } as never) as Message, headers, undefined, this.queue.writes)) as Message
 			if (isBytes(fieldOf(desc, desc.key))) return row
 
 			return made(desc, method.input, req, row, this.entities) ? row : undefined
@@ -1111,8 +1137,23 @@ export class Queries<M = unknown, O = unknown> {
 		return this.context.owns?.(write.meta) ?? true
 	}
 
-	private async invoke(method: DescMethod, input: Message, headers = this.context.headers({ kind: 'read' }), over?: Transport): Promise<unknown> {
+	/**
+	 * invoke is where every call but a stream goes out, and where none does once
+	 * its caller is done.
+	 *
+	 * `of` is what says so: the store, or for a kept write the queue it was kept
+	 * in, which may be there for longer than the store of any one caller.
+	 */
+	private async invoke(
+		method: DescMethod,
+		input: Message,
+		headers?: Record<string, string>,
+		over?: Transport,
+		of: { readonly closed: boolean } = this.store.writes,
+	): Promise<unknown> {
 		if (this.closed) throw new ConnectError('query: these queries are closed', Code.Canceled)
+		if (of.closed) throw new ConnectError('query: this caller is done', Code.Canceled)
+		headers ??= this.context.headers({ kind: 'read' })
 		let client = over === undefined ? this.clients.get(method.parent) : createClient(method.parent, over) as unknown as Record<string, unknown>
 		if (client === undefined) {
 			client = createClient(method.parent, this.transport) as unknown as Record<string, unknown>
@@ -1342,6 +1383,9 @@ export class Queries<M = unknown, O = unknown> {
 		// while the read was on its way.
 		if (v.stop !== undefined || v.idle) return
 
+		// Whoever was told of the answer may have been the one to sign out.
+		if (this.closed || this.store.writes.closed) return
+
 		// It lost its stream a moment ago and asks again when its wait is over,
 		// which a read made in between for another reason does not shorten.
 		if (v.waiting !== undefined) return
@@ -1549,12 +1593,14 @@ export class Queries<M = unknown, O = unknown> {
 	 * answer happened to name, because a list that came back empty named none
 	 * and is exactly the one a create should fill.
 	 *
-	 * Only lists. A `Get` over a ref has no membership to change: if its row
-	 * moved, the store already told everything drawing it, and reading again
-	 * would be a call whose answer is the row that is already on screen.
+	 * Only lists, as a rule. A `Get` over a ref has no membership to change: if
+	 * its row moved, the store already told everything drawing it, and reading
+	 * again would be a call whose answer is the row that is already on screen.
+	 * The exception is a row erased that the store could not pick out, which
+	 * nobody was told of: any answer with a row of that entity may be it.
 	 */
-	private revalidate(touched: ReadonlySet<string>): void {
-		if (touched.size === 0) return
+	private revalidate(touched: Touched): void {
+		if (touched.sets.size === 0 && touched.rows.size === 0) return
 
 		for (const v of [...this.live.values()]) {
 			// A query at rest re-reads when somebody draws it again; see
@@ -1563,31 +1609,24 @@ export class Queries<M = unknown, O = unknown> {
 			// than it has visible ones.
 			if (v.idle) continue
 
-			let hit = false
-			for (const t of this.setsOf(v.method)) {
-				if (!touched.has(t)) continue
-
-				hit = true
-				break
-			}
-			if (!hit) continue
-
-			void this.run(v)
+			const { sets, rows } = this.answersOf(v.method)
+			if (meet(sets, touched.sets) || meet(rows, touched.rows)) void this.run(v)
 		}
 	}
 
 	/**
-	 * setsOf is the entities a method answers with a **set** of.
+	 * answersOf is the entities a method answers with: those it has a **set** of,
+	 * and those it has a row of, singly or in a set.
 	 *
 	 * Read off the output descriptor, so it is a property of the method and is
 	 * worked out once: a list's answer carries `repeated Item items`, and
 	 * a `Get` answering with one `Item` carries no set at all.
 	 */
-	private setsOf(method: DescMethod): ReadonlySet<string> {
-		let got = this.sets.get(method)
+	private answersOf(method: DescMethod): Touched {
+		const got = this.answers.get(method)
 		if (got !== undefined) return got
 
-		const out = new Set<string>()
+		const out: Touched = { sets: new Set(), rows: new Set() }
 		const seen = new Set<string>()
 
 		const walk = (d: DescMessage, inList: boolean): void => {
@@ -1596,7 +1635,8 @@ export class Queries<M = unknown, O = unknown> {
 			seen.add(at)
 
 			if (this.entities.has(d.typeName)) {
-				if (inList) out.add(d.typeName)
+				out.rows.add(d.typeName)
+				if (inList) out.sets.add(d.typeName)
 
 				return
 			}
@@ -1610,10 +1650,9 @@ export class Queries<M = unknown, O = unknown> {
 		}
 
 		walk(method.output, false)
-		this.sets.set(method, out)
-		got = out
+		this.answers.set(method, out)
 
-		return got
+		return out
 	}
 
 	/**
@@ -1623,11 +1662,47 @@ export class Queries<M = unknown, O = unknown> {
 	 * The contract's `Erase` takes the entity's ref and answers with whether this
 	 * call erased -- naming no row. The entity is the one whose service it is on,
 	 * so a removal whose ref this cannot resolve still says *which* lists moved.
+	 *
+	 * A ref by a unique field or index is matched against the rows held, and only
+	 * a single match is taken for the row. None is a row that is not held, or one
+	 * held without the field it was named by. More than one is a name that is out
+	 * of date on all but one of them at least, and nothing here says on which.
+	 * There the key is undefined, and what draws such a row is read again rather
+	 * than a row taken away on a guess.
+	 *
+	 * So it is where the server answers that this call erased nothing: the name
+	 * is nobody's by now, and the row held under it may only have been renamed. A
+	 * key is never another row's, and there the row is gone either way.
 	 */
-	private erased(method: DescMethod, input: Message): { typeName: string; key: string | undefined } | undefined {
+	private erased(method: DescMethod, input: Message, res: Message): { typeName: string; key: string | undefined } | undefined {
 		const desc = this.verb(method, 'Erase')
+		if (desc === undefined) return undefined
 
-		return desc === undefined ? undefined : { typeName: desc.typeName, key: keyIn(desc, input) }
+		const { typeName } = desc
+		const id = keyIn(desc, input)
+		if (id !== undefined) return { typeName, key: id }
+		if (desc.ref === undefined) return { typeName, key: undefined }
+		if ((res as { erased?: unknown }).erased === false) return { typeName, key: undefined }
+
+		const near = (to: string, at: KeyValue) => this.store.row(to, at)
+		const [row, more] = this.store.all(typeName).filter((v) => picks(desc, input, v, this.entities, near))
+
+		return { typeName, key: row === undefined || more !== undefined ? undefined : keyOfRow(desc, row) }
+	}
+
+	/**
+	 * named is the entity a query asks one row of, and the text of the key it
+	 * asks by if it does by that; undefined for any query that is not the
+	 * contract's `Get`.
+	 */
+	private named(v: Live): { typeName: string; key: string | undefined } | undefined {
+		const desc = this.verb(v.method, 'Get')
+		if (desc === undefined) return undefined
+
+		const f = v.method.input.fields.find((w) => w.localName === 'ref')
+		const ref = f?.fieldKind === 'message' ? read(v.input, f) : undefined
+
+		return { typeName: desc.typeName, key: ref === undefined ? undefined : keyIn(desc, ref as Message) }
 	}
 
 	/**
@@ -1681,6 +1756,22 @@ export class Queries<M = unknown, O = unknown> {
 		v.idle = false
 		void this.run(v)
 	}
+}
+
+/**
+ * Touched is entities by full name: `sets`, where it is the set of rows that is
+ * meant, and `rows`, where it is any row of one.
+ */
+interface Touched {
+	readonly sets: Set<string>
+	readonly rows: Set<string>
+}
+
+/** meet is whether two sets have something in common. */
+function meet(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+	for (const v of a) if (b.has(v)) return true
+
+	return false
 }
 
 /** verbOf is an entity's own verb of this name, if its contract has it. */

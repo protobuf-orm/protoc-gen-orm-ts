@@ -74,9 +74,16 @@ export function refsOf(desc: EntityDesc, row: Row | Message, entities: Entities)
  * True only where the row says so. An index over an edge may name the neighbour
  * by something other than its key, and a row that holds the key alone cannot say
  * whether that is the same one; it is false then, as it is for a field the row
- * does not hold.
+ * does not hold. `near` is for a caller who has the neighbours as well: it
+ * answers with the row under a key, if there is one.
  */
-export function picks(desc: EntityDesc, ref: Message, row: Row | Message, entities: Entities): boolean {
+export function picks(
+	desc: EntityDesc,
+	ref: Message,
+	row: Row | Message,
+	entities: Entities,
+	near?: (typeName: string, id: KeyValue) => Row | Message | undefined,
+): boolean {
 	const schema = refSchema(desc)
 	const m = members(schema).find((f) => read(ref, f) !== undefined)
 	if (m === undefined) return false
@@ -96,7 +103,10 @@ export function picks(desc: EntityDesc, ref: Message, row: Row | Message, entiti
 		if (held === undefined) return false
 
 		// A row has the neighbour's key, and a message the neighbour.
-		return picks(target, got as Message, isKey(held) ? { [target.key]: keyValue(target, key(held)) } : (held as Message), entities)
+		const is = isKey(held) ? { [target.key]: keyValue(target, key(held)) } : (held as Message)
+		const id = keyOf(target, is)
+
+		return picks(target, got as Message, (id === undefined ? undefined : near?.(target.typeName, id)) ?? is, entities, near)
 	})
 }
 

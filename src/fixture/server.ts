@@ -14,7 +14,7 @@ import { timestampFromMs } from '@bufbuild/protobuf/wkt'
 import { Code, ConnectError, createRouterTransport, type Transport } from '@connectrpc/connect'
 
 import type { EntityDesc, KeyValue } from '../index.js'
-import { entityMap, keyOf, keyValue, picks, refsOf } from '../index.js'
+import { entityMap, key, keyOf, keyValue, picks, refsOf } from '../index.js'
 import type { LiveSource, RowChange } from '../query/index.js'
 import { entities, Item, Shelf } from './gen/entities.g.js'
 import { CatalogService, type CatalogListRequest } from './gen/fixture/catalog_pb.js'
@@ -187,7 +187,9 @@ export class Server {
 	}
 
 	private find(desc: EntityDesc, ref: Ref): Message | undefined {
-		return [...this.of(desc).values()].find((v) => picks(desc, ref, v, byName))
+		const near = (to: string, id: KeyValue) => this.rows.get(to)!.get(key(id))
+
+		return [...this.of(desc).values()].find((v) => picks(desc, ref, v, byName, near))
 	}
 
 	private found(desc: EntityDesc, ref: Ref): Message {
