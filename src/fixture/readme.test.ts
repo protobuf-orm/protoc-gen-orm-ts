@@ -1,7 +1,7 @@
 /**
  * The README's example of the runtime.
  *
- * Every TypeScript block under "The runtime" is in this file line for line,
+ * Every `ts` block under "The runtime" is in this file line for line,
  * which the last test checks, so what a reader copies has been compiled and
  * run.
  */
@@ -9,7 +9,16 @@
 import { readFileSync } from 'node:fs'
 
 import 'fake-indexeddb/auto'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+
+import { Queries } from '@protobuf-orm/runtime/query'
+
+import { CatalogService } from './gen/fixture/catalog_pb.js'
+import { ItemService } from './gen/fixture/fixture_svc.g_pb.js'
+
+import { Shelf } from './gen/entities.g.js'
+import { newId } from './id.js'
+import { Server, tick, until } from './server.js'
 
 import { create } from '@bufbuild/protobuf'
 import { timestampFromDate } from '@bufbuild/protobuf/wkt'
@@ -85,6 +94,82 @@ it('comes back from the mirror', async () => {
 	await next.close()
 })
 
+it('asks, writes, and keeps a write', async () => {
+	const server = new Server()
+	const { transport } = server
+	const store = Store.open(entities, { name: 'workshop', identity: await digest(token) })
+	const on = server.put(Shelf, { name: 'tools' }) as unknown as { id: Uint8Array<ArrayBuffer> }
+	const shelf = { key: { case: 'id' as const, value: on.id } }
+	const other = newId()
+	server.put(Item, { ...item })
+	vi.spyOn(console, 'log').mockImplementation(() => {})
+
+	const queries = new Queries(store, transport)
+
+	// One entry for one question, however many ask it, drawn for as long as anybody subscribes.
+	const list = () => queries.get(CatalogService.method.list, {})
+	const stop = queries.subscribe(list().key, () => console.log(list().state, list().data?.items))
+
+	// The answer is put in the store, and the lists of items are read again.
+	await queries.call(ItemService.method.patch, { ref: { key: { case: 'id', value: id } }, name: 'hand saw', dateUpdatedForce: true })
+
+	// Kept, on disk where the store has a mirror, and sent once there is a network.
+	await queries.send(ItemService.method.add, { id: other, name: 'plane', shelf })
+	queries.writes() // each is 'waiting', or 'refused' with the error
+
+	await until(() => list().data?.items.length === 2)
+	expect(list().data?.items.map((v) => v.name)).toEqual(['hand saw', 'plane'])
+	expect(console.log).toHaveBeenCalled()
+
+	stop()
+	queries.close()
+	vi.restoreAllMocks()
+})
+
+it('says why a write was made, and follows a stream', async () => {
+	const server = new Server()
+	const { transport } = server
+	const store = Store.open<string>(entities, { name: 'workshop', identity: await digest(token) })
+	const row = server.put(Item, { ...item }) as ItemMessage
+
+	let push = (_: ItemMessage): void => {}
+	async function* changes(signal: { readonly aborted: boolean }, onOpen: () => void): AsyncIterable<ItemMessage> {
+		onOpen()
+		while (!signal.aborted) yield await new Promise<ItemMessage>((ok) => (push = ok))
+	}
+
+	const queries = new Queries(store, transport, {
+		context: {
+			// What a caller may say of a write, and what is kept of it.
+			meta: (said: { reason: string } | undefined) => said?.reason,
+			headers: (call) => (call.kind === 'write' && call.meta !== undefined ? { 'x-reason': call.meta } : {}),
+		},
+		live: {
+			// A list is watched by whatever this server has for it. A change is the whole row, or none for one that is gone.
+			source: ({ method }) =>
+				method !== CatalogService.method.list ? undefined : {
+					async *open({ signal, onOpen }) {
+						for await (const row of changes(signal, onOpen)) yield [{ typeName: Item.typeName, key: row.id, value: row }]
+					},
+				},
+		},
+	})
+
+	const list = () => queries.get(CatalogService.method.list, {})
+	queries.subscribe(list().key, () => {})
+	await until(() => list().state === 'ok')
+	await tick(5)
+	push(server.set(Item, row, { name: 'hand saw' }) as ItemMessage)
+	await until(() => list().data?.items[0]?.name === 'hand saw')
+	expect(list().live).toBe(true)
+
+	await queries.call(ItemService.method.erase, { key: { case: 'id', value: id } }, { reason: 'broken' })
+
+	expect(server.way.heads[server.way.calls.indexOf('Erase')]).toMatchObject({ 'x-reason': 'broken' })
+	expect(list().data?.items).toEqual([])
+	queries.close()
+})
+
 it('is what the README shows', () => {
 	const lines = (s: string): string => `\n${s.split('\n').map((v) => v.trim()).join('\n')}\n`
 
@@ -92,6 +177,6 @@ it('is what the README shows', () => {
 	const runtime = readFileSync(new URL('../../README.md', import.meta.url), 'utf8').split('\n## The runtime\n')[1] ?? ''
 	const blocks = [...runtime.matchAll(/^```ts\n(.*?)\n```$/gms)].map((m) => m[1]!)
 
-	expect(blocks).toHaveLength(4)
+	expect(blocks).toHaveLength(8)
 	for (const block of blocks) expect(here).toContain(lines(block))
 })

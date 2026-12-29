@@ -25,6 +25,14 @@ export function refOf(desc: EntityDesc, v: Row | Message | KeyValue): Message {
 	return named(refSchema(desc), desc.key, keyValue(desc, text))
 }
 
+/** keyIn is the text of the key a `<Entity>Ref` says, and undefined for one that names its row another way. */
+export function keyIn(desc: EntityDesc, ref: Message): string | undefined {
+	const m = desc.ref === undefined ? undefined : members(desc.ref).find((f) => f.localName === desc.key)
+	const text = m === undefined ? '' : key(read(ref, m) as KeyValue | undefined)
+
+	return text === '' ? undefined : text
+}
+
 /**
  * refsOf is every `<Entity>Ref` a row answers to: by its key, by each unique
  * field and by each unique index.

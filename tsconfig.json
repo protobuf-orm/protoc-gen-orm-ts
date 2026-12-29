@@ -28,6 +28,8 @@
 		"src"
 	],
 	"exclude": [
+		// The tests' server, which is checked with them.
+		"src/fixture/server.ts",
 		"src/**/*.test.ts",
 		"src/**/*.test.tsx"
 	]

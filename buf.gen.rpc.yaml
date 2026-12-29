@@ -1,0 +1,19 @@
+# The part of `npm run gen` that ships: `google.rpc.RetryInfo`, in which a
+# server says how long to wait.
+#
+# Generated here, and not taken from a package: buf's package of it is on buf's
+# own registry, which everybody who installs this one would have to configure.
+# Of its file only this message is generated, at one commit, so what ships is a
+# few lines.
+version: v2
+clean: true
+inputs:
+  - module: buf.build/googleapis/googleapis:8ac61b9e502343289c8c42b17aa5b245
+    types:
+      - google.rpc.RetryInfo
+plugins:
+  - local: ./node_modules/.bin/protoc-gen-es
+    out: ./src/query/gen
+    opt:
+      - target=ts
+      - import_extension=js
