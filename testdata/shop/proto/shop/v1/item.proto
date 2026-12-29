@@ -1,0 +1,45 @@
+edition = "2023";
+
+package shop.v1;
+
+import "directory/v1/maker.proto";
+import "google/protobuf/timestamp.proto";
+import "orm.proto";
+import "shop/v1/shelf.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "example.com/shop/v1;shopv1";
+
+// Item is keyed by a string that is not named `id`, and has everything a
+// declaration can say.
+message Item {
+  string stock_code = 1 [(orm.field) = {key: true}];
+
+  // The maker is of another package, in another directory.
+  directory.v1.Maker made_by = 2 [(orm.edge) = {}];
+  Shelf shelf = 3 [(orm.edge) = {nullable: true}];
+  repeated Shelf seen_on = 4 [(orm.edge) = {}];
+
+  // Sixteen bytes that are a UUID, beside sixteen that are not, and a list.
+  bytes batch_id = 5 [(orm.field) = {type: TYPE_UUID}];
+  bytes trace = 6;
+  repeated bytes past_ids = 7 [(orm.field) = {type: TYPE_UUID}];
+
+  // The names JavaScript has on every object: protobuf-es puts a `$` after
+  // the property of a message, and none after the member of a oneof, which is
+  // the oneof's `case` and no property.
+  bytes value_of = 8 [(orm.field) = {type: TYPE_UUID}];
+  Shelf constructor = 9 [(orm.edge) = {nullable: true}];
+  oneof origin {
+    directory.v1.Maker to_string = 10 [(orm.edge) = {nullable: true}];
+    bytes to_JSON = 11 [(orm.field) = {type: TYPE_UUID}];
+    string note = 12;
+  }
+
+  google.protobuf.Timestamp date_updated = 13 [(orm.field) = {version: {}}];
+  google.protobuf.Timestamp date_erased = 14 [(orm.field) = {erased: {}}];
+
+  option (orm.message) = {
+    rpc: {add: {many: {}}, get: {}, patch: {}, erase: {}}
+  };
+}
