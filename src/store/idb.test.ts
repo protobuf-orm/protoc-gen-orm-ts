@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import 'fake-indexeddb/auto'
 
-import { Badge, entities, Holder, Item, Shelf, Ticket } from '../fixture/entities.js'
+import { Badge, entities, Holder, Item, Shelf, Ticket } from '../fixture/gen/entities.g.js'
 import { CatalogListResponseSchema } from '../fixture/gen/fixture/catalog_pb.js'
 import {
 	BinSchema,

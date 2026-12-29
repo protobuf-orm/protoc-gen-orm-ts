@@ -1,19 +1,26 @@
-# The fixture the tests run on, from its schema to the code they import.
+# The second half of `npm run gen`: the fixture the tests run on, from its
+# schema and the contracts `buf.gen.contracts.yaml` wrote to the code they
+# import.
 #
-# The first plugin writes the service contract beside the schema, where the
-# second reads it. Plugins of one run all read the inputs as they were when it
-# started, so a schema that changed is generated twice: the second run is the
-# one that reads the new contract. The outputs are committed, and a run over
-# them as they are changes nothing.
+# The outputs are committed, and CI generates them again and refuses a
+# difference.
 version: v2
+# What a schema no longer declares is not left behind.
+clean: true
 inputs:
   - directory: ./proto
 plugins:
-  - local: [go, run, "github.com/protobuf-orm/protoc-gen-orm-service@3bd88e11a67bc25232827dfd1bff7e08eb26c0b7"]
-    out: ./proto
   - local: ./node_modules/.bin/protoc-gen-es
     out: ./src/fixture/gen
     include_imports: true
     opt:
       - target=ts
       - import_extension=js
+  # This repository's own, as it is in the working tree.
+  - local: [go, run, .]
+    out: ./src/fixture/gen
+    strategy: all
+    opt:
+      - import_extension=js
+      # An app leaves this out, and imports the package.
+      - runtime=../../index.js

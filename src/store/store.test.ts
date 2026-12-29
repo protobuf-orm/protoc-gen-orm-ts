@@ -4,7 +4,7 @@ import { create, type MessageInitShape } from '@bufbuild/protobuf'
 import { timestampFromDate } from '@bufbuild/protobuf/wkt'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { Badge, Bin, entities, Holder, Item, Locker, Shelf, Shift, Ticket } from '../fixture/entities.js'
+import { Badge, Bin, entities, Holder, Item, Locker, Shelf, Shift, Ticket } from '../fixture/gen/entities.g.js'
 import {
 	BadgeSchema,
 	BinSchema,

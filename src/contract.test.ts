@@ -4,7 +4,7 @@ import { clone, create, equals, type DescMessage, type Message } from '@bufbuild
 import { timestampFromDate } from '@bufbuild/protobuf/wkt'
 import { describe, expect, it } from 'vitest'
 
-import { Badge, entities, Holder, Item, Locker, Shelf, Shift, Ticket, Trace } from './fixture/entities.js'
+import { Badge, entities, Holder, Item, Locker, Shelf, Shift, Ticket, Trace } from './fixture/gen/entities.g.js'
 import {
 	BadgeSchema,
 	BinSchema,
