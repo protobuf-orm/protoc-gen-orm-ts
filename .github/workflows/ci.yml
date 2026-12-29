@@ -52,7 +52,7 @@ jobs:
           setup_only: true
 
       # From nothing, so that no output is there because it was committed.
-      - run: rm -rf src/fixture/gen proto/fixture/*_svc.g.proto
+      - run: rm -rf src/fixture/gen src/query/gen proto/fixture/*_svc.g.proto
       - run: npm run gen
 
       # A file that was never committed is in no diff until it is added.
