@@ -170,7 +170,7 @@ is the version, or which are edges, and that is what the declarations in
 `entities.g.ts` are for.
 
 ```
-entities.g.ts + *_pb.ts ── @protobuf-orm/runtime ──> refs, patches, a local store
+entities.g.ts + *_pb.ts ── @protobuf-orm/runtime ──> refs, patches, a local store, queries
 ```
 
 | Import | What it has |
@@ -178,9 +178,11 @@ entities.g.ts + *_pb.ts ── @protobuf-orm/runtime ──> refs, patches, a lo
 | `@protobuf-orm/runtime` | The contract: the key of a row, its refs, its patches. Pure functions. |
 | `@protobuf-orm/runtime/store` | The store: one copy of each row, in memory, for one caller. |
 | `@protobuf-orm/runtime/store/idb` | The mirror of a store on IndexedDB. |
+| `@protobuf-orm/runtime/query` | Reads that keep themselves up to date, and writes that wait for a network. Needs `@connectrpc/connect`. |
+| `@protobuf-orm/runtime/react` | The hooks. Needs `react`. |
 
-It sends nothing: requests are made with a client of your own. The query layer
-and the React bindings are being moved in next.
+Each stands on the ones above it and not on the ones below. With the store alone,
+requests are made with a client of your own.
 
 ### Install
 
@@ -188,6 +190,7 @@ It is not on npm yet. Install it from this repository, at a commit:
 
 ```sh
 npm install 'github:protobuf-orm/protoc-gen-orm-ts#<commit>' @bufbuild/protobuf
+npm install @connectrpc/connect react   # for `/query`, and for `/react`
 ```
 
 npm builds it as it installs. That needs neither Go nor buf.
@@ -195,7 +198,8 @@ npm builds it as it installs. That needs neither Go nor buf.
 ### The contract
 
 The examples are over the schema in [`proto/fixture`](proto/fixture), and are run
-by [`src/fixture/readme.test.ts`](src/fixture/readme.test.ts). They share this:
+by [`src/fixture/readme.test.ts`](src/fixture/readme.test.ts) and
+[`readme.react.test.tsx`](src/fixture/readme.react.test.tsx). They share this:
 
 ```ts
 import { create } from '@bufbuild/protobuf'
@@ -281,6 +285,120 @@ await store.close() // once the mirror has it; `store.forget()` first, to sign o
 A row last written over a week ago is dropped, and so is every row when the schema
 changes; `openDisk` takes another `keep`.
 
+### Queries
+
+A query is a method and a request. What it is answered with goes into the store,
+and the answer is read back from there, so a row that changes for any reason
+changes in every answer that has it.
+
+```ts
+import { Queries } from '@protobuf-orm/runtime/query'
+
+import { CatalogService } from './gen/fixture/catalog_pb.js'
+import { ItemService } from './gen/fixture/fixture_svc.g_pb.js'
+```
+
+`transport` is a transport of Connect, such as `createConnectTransport({ baseUrl })`.
+`List` is not a verb of the contract: the fixture declares its own, and it is known
+for a list by having `repeated Item` in its answer.
+
+```ts
+const queries = new Queries(store, transport)
+
+// One entry for one question, however many ask it, drawn for as long as anybody subscribes.
+const list = () => queries.get(CatalogService.method.list, {})
+const stop = queries.subscribe(list().key, () => console.log(list().state, list().data?.items))
+
+// The answer is put in the store, and the lists of items are read again.
+await queries.call(ItemService.method.patch, { ref: { key: { case: 'id', value: id } }, name: 'hand saw', dateUpdatedForce: true })
+
+// Kept, on disk where the store has a mirror, and sent once there is a network.
+await queries.send(ItemService.method.add, { id: other, name: 'plane', shelf })
+queries.writes() // each is 'waiting', or 'refused' with the error
+```
+
+`stop()` ends the subscription. The answer is kept for whoever asks next.
+
+A write that is kept may be sent twice, since an answer can be lost. An `Add` that
+names its key is safe: refused with `AlreadyExists`, it is looked up by that key. A
+key that is not `bytes` may be another caller's row, so that row also has to say
+what the write said, or the write stays refused.
+
+What a server or a framework has of its own is given in the options. All of them
+may be left out. What a kept write remembers is the type parameter of its store,
+here `Store.open<string>(...)`.
+
+| Option | What it is for | Left out |
+| --- | --- | --- |
+| `context` | The headers of each call, and what a kept write remembers of its caller. | no headers |
+| `live` | A stream of changes that keeps a query current. | a query is as current as its last read; `subscribe` takes `{ every }` to poll |
+| `faults` | What an error means: ask again, sign in, give up. | gRPC's codes, and `google.rpc.RetryInfo` |
+| `keepable` | Throws for a write that must not be left on a disk. | any may be |
+| `queue` | A queue that several stores share. | the store's own |
+| `services` | Services of no entity, whose kept writes are to be read back after a reload. | the entities' |
+
+```ts
+const queries = new Queries(store, transport, {
+	context: {
+		// What a caller may say of a write, and what is kept of it.
+		meta: (said: { reason: string } | undefined) => said?.reason,
+		headers: (call) => (call.kind === 'write' && call.meta !== undefined ? { 'x-reason': call.meta } : {}),
+	},
+	live: {
+		// A list is watched by whatever this server has for it. A change is the whole row, or none for one that is gone.
+		source: ({ method }) =>
+			method !== CatalogService.method.list ? undefined : {
+				async *open({ signal, onOpen }) {
+					for await (const row of changes(signal, onOpen)) yield [{ typeName: Item.typeName, key: row.id, value: row }]
+				},
+			},
+	},
+})
+```
+
+A write then says so beside its request, by `call`, `send` or `useCall`:
+
+```ts
+await queries.call(ItemService.method.erase, { key: { case: 'id', value: id } }, { reason: 'broken' })
+```
+
+### React
+
+```tsx
+import { Provider, useCall, useQuery } from '@protobuf-orm/runtime/react'
+
+function Items() {
+	const { state, data } = useQuery(CatalogService.method.list, {})
+	const add = useCall(ItemService.method.add)
+
+	return (
+		<>
+			<ul>{data?.items.map((v) => <li key={keyOf(Item, v)}>{v.name}</li>) ?? state}</ul>
+			<button onClick={() => add.call({ name: 'plane', shelf })}>{add.state === 'pending' ? 'Adding' : 'Add'}</button>
+		</>
+	)
+}
+
+const page = (
+	<Provider app={{ store, queries }}>
+		<Items />
+	</Provider>
+)
+```
+
+The list grows without being told to. `useRow` reads one row by its key, `useWrites`
+is what is waiting to be sent, and `useApp` is the store and the queries.
+
+A framework that has a class of its own, `class MyQueries extends Queries`, offers
+the same hooks typed for it, and shares the `Provider` with this package:
+
+```tsx
+import { hooksOf, type App } from '@protobuf-orm/runtime/react'
+
+interface MyApp extends App<MyQueries> {}
+const { useApp, useCall, useWrites } = hooksOf<MyApp>()
+```
+
 ### Development
 
 ```sh
@@ -291,7 +409,8 @@ npm run gen   # needs Go and buf
 ```
 
 `npm run gen` writes the contracts of the fixture (`buf.gen.contracts.yaml`), then
-its TypeScript with this repository's own plugin (`buf.gen.yaml`). The outputs are
+its TypeScript with this repository's own plugin (`buf.gen.yaml`), and the one
+message of `google.rpc` the runtime ships (`buf.gen.rpc.yaml`). The outputs are
 committed, and CI refuses a difference.
 
 ## License
