@@ -1,0 +1,57 @@
+edition = "2023";
+
+package names;
+
+import "orm.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "example.com/names";
+
+// Every entity here is named as something else in the generated file, or in the
+// module it is imported from.
+
+message User {
+  string id = 1 [(orm.field) = {key: true}];
+
+  option (orm.message) = {
+    rpc: {get: {}}
+  };
+}
+
+// Its type takes the name the schema of User would have, in one module.
+message UserSchema {
+  string id = 1 [(orm.field) = {key: true}];
+
+  option (orm.message) = {
+    rpc: {}
+  };
+}
+
+message EntityDesc {
+  string id = 1 [(orm.field) = {key: true}];
+
+  option (orm.message) = {
+    rpc: {}
+  };
+}
+
+message Object {
+  string id = 1 [(orm.field) = {key: true}];
+
+  option (orm.message) = {
+    rpc: {get: {}}
+  };
+}
+
+// It is not the contract's, which writes no reference to a Drawer.
+message DrawerRef {
+  string key = 1;
+}
+
+message Drawer {
+  string id = 1 [(orm.field) = {key: true}];
+
+  option (orm.message) = {
+    rpc: {}
+  };
+}

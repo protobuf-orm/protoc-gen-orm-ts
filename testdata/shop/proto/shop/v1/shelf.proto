@@ -1,0 +1,39 @@
+edition = "2023";
+
+package shop.v1;
+
+import "orm.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "example.com/shop/v1;shopv1";
+
+// Shelf has no version, and an edge to itself.
+message Shelf {
+  bytes id = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+  }];
+
+  Shelf inside_of = 2 [(orm.edge) = {nullable: true}];
+
+  option (orm.message) = {
+    rpc: {add: {}, get: {}}
+  };
+}
+
+// Tally is stored and not served: its service has no verb, and its contract no
+// way to name it.
+message Tally {
+  int64 day = 1 [(orm.field) = {key: true}];
+
+  int32 count = 2;
+
+  option (orm.message) = {
+    rpc: {}
+  };
+}
+
+// Note is no entity.
+message Note {
+  string text = 1;
+}
