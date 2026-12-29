@@ -31,11 +31,14 @@ export interface WriteQueue<M = unknown> {
 	subscribe(cb: () => void): () => void
 }
 
-/** queueOf is the queue a store keeps beside its rows, its lock named under `prefix`. */
-export function queueOf<M>(store: Store<M>, prefix: string): WriteQueue<M> {
+/**
+ * queueOf is the queue a store keeps beside its rows. Its lock is named as the
+ * store's mirror is, so whoever shares the one is serialized on the other.
+ */
+export function queueOf<M>(store: Store<M>): WriteQueue<M> {
 	return {
 		writes: store.writes,
-		lock: `${prefix}/${store.name}/writes`,
+		lock: `${store.prefix}/${store.name}/writes`,
 		subscribe: (cb) => store.subscribe([WRITES], cb),
 	}
 }

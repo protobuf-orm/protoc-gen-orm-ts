@@ -73,9 +73,6 @@ import { itemsOf, keyOf, made, messageOf, put } from './shape.js'
 /** MAX_WAIT is the longest a timer takes; one asked for more fires at once. */
 const MAX_WAIT = 2 ** 31 - 1
 
-/** PREFIX is what a lock is named under by an app that says nothing; see [QueriesOpts.prefix]. */
-const PREFIX = 'protobuf-orm'
-
 /**
  * How long a query that lost its stream waits before it asks again: `LEAST`
  * the first time, twice that each time after, and never more than `MOST`.
@@ -276,9 +273,6 @@ export interface QueriesOpts<M = undefined, O = unknown> {
 	/** Where writes wait, in place of the store's own queue. */
 	readonly queue?: WriteQueue<M>
 
-	/** What the lock on the store's own queue is named under; see [WriteQueue.lock]. */
-	readonly prefix?: string
-
 	readonly keepable?: Keepable
 
 	/**
@@ -372,7 +366,7 @@ export class Queries<M = undefined, O = unknown> {
 		this.context = opts.context ?? { meta: () => undefined, headers: () => ({}) }
 		this.source = opts.live
 		this.faults = { retryAfter, unjudged, fate: fateOf, ...opts.faults }
-		this.queue = opts.queue ?? queueOf(store, opts.prefix ?? PREFIX)
+		this.queue = opts.queue ?? queueOf(store)
 		this.keepable = opts.keepable
 		this.transport = transport
 		this.entities = store.entities
