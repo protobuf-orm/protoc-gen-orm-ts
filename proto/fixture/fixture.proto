@@ -75,7 +75,7 @@ message Bin {
 }
 
 // Item has an edge it always has and one it may not, a time that may be unset,
-// a oneof, a message kept as JSON, and each way of being named: its key, a
+// a oneof, one of its members bytes, a message kept as JSON, and each way of being named: its key, a
 // unique field, and a unique index over an edge and a field.
 message Item {
   bytes id = 1 [(orm.field) = {
@@ -100,6 +100,7 @@ message Item {
   oneof spot {
     string aisle = 7 [(orm.field) = {nullable: true}];
     int32 drawer = 8 [(orm.field) = {nullable: true}];
+    bytes tag = 10 [(orm.field) = {nullable: true}];
   }
 
   Size size = 9 [(orm.field) = {

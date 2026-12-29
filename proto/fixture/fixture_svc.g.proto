@@ -195,6 +195,7 @@ message ItemAddRequest {
 	string serial = 6;
 	string aisle = 7;
 	int32 drawer = 8;
+	bytes tag = 10;
 	Size size = 9 [
 		(orm.field) = {type: TYPE_JSON}
 	];
@@ -225,6 +226,7 @@ message ItemSelect {
 	bool serial = 6;
 	bool aisle = 7;
 	bool drawer = 8;
+	bool tag = 10;
 	bool size = 9;
 	bool date_checked = 13;
 	bool date_updated = 14;
@@ -264,6 +266,12 @@ message ItemPatchRequest {
 	// "leave it alone", so no value could have meant NULL. It wins
 	// outright: setting both this and drawer clears.
 	bool drawer_null = 17;
+	bytes tag = 20;
+	// Clear tag instead of writing it.
+	// It takes a field of its own because an unset value already means
+	// "leave it alone", so no value could have meant NULL. It wins
+	// outright: setting both this and tag clears.
+	bool tag_null = 21;
 	Size size = 18 [
 		(orm.field) = {type: TYPE_JSON}
 	];

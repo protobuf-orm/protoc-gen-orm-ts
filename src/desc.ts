@@ -124,7 +124,8 @@ export function entityMap(entities: Iterable<EntityDesc>): Entities {
  * Row is a message with its neighbours taken out: what a table holds.
  *
  * Every field is under its own name, a oneof's members among them. What differs
- * from the message is that `bytes` are text (see [key]), and that an edge holds
- * the text of its neighbour's key, or a list of them.
+ * from the message is that a `bytes` field is text (see [key]) -- one that is
+ * repeated is left as it is -- and that an edge holds the text of its
+ * neighbour's key, or a list of them.
  */
 export type Row = Record<string, unknown>
