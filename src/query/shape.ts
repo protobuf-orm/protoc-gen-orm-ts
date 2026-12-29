@@ -31,8 +31,12 @@ function stable(v: unknown): string {
 			.filter(([k]) => k !== '$typeName' && k !== '$unknown')
 			.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
 
-		return `{${es.map(([k, w]) => `${k}:${stable(w)}`).join(',')}}`
+		// Quoted, since the names of a map are whatever somebody wrote.
+		return `{${es.map(([k, w]) => `${JSON.stringify(k)}:${stable(w)}`).join(',')}}`
 	}
+
+	// Not by JSON, which writes a number that is none as `null`.
+	if (typeof v === 'number') return String(v)
 
 	return typeof v === 'bigint' ? `${v}n` : JSON.stringify(v)
 }

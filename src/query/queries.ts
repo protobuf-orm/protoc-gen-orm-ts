@@ -742,6 +742,11 @@ export class Queries<M = undefined, O = unknown> {
 		try {
 			const res = (await this.invoke(v.method, v.input)) as Message
 			answered = true
+
+			// Asked before the caller was done, and answered after: put away now,
+			// what they saw would be back in the store and in its mirror.
+			if (this.store.writes.closed) throw new ConnectError('query: this caller is done', Code.Canceled)
+
 			if (!again) this.answered(v)
 			this.resume()
 			if (gen !== v.gen) return
@@ -1198,16 +1203,16 @@ export class Queries<M = undefined, O = unknown> {
 			const entity = this.entities.get(d.typeName)
 			if (entity !== undefined) {
 				const id = keyOfRow(entity, m)
+
+				// One with no key names no row, so all there is of it is here.
 				if (id === undefined) return m
 
-				// The store's copy when there is one, and what arrived when
-				// there is not: a neighbour that came back as a reference was
-				// never written, and dropping it would lose which row it names.
-				// Undefined only when the row is gone.
+				// Every row an answer names was put in the store as it came, so
+				// one that is not there is gone, whether or not its entity has a
+				// version: somebody said so, or the caller is done.
 				const row = this.store.row(d.typeName, id)
-				if (row === undefined) return entity.version === undefined ? m : undefined
 
-				return this.store.message(d.typeName, row)
+				return row === undefined ? undefined : this.store.message(d.typeName, row)
 			}
 
 			const out = { ...m }
@@ -1640,11 +1645,13 @@ export class Queries<M = undefined, O = unknown> {
 	/**
 	 * rest is what a query does when nobody is drawing it any more.
 	 *
-	 * The **answer stays**. What stops is the stream and the row subscription:
-	 * a page that navigated away should not go on holding a stream open, and
-	 * nothing needs to be told about a row nobody is showing. Coming back is
-	 * then instant -- the cached answer, drawn at once, with a fresh call
-	 * behind it.
+	 * The **answer stays**. What stops is the stream: a page that navigated away
+	 * should not go on holding one open. Coming back is then instant -- the
+	 * cached answer, drawn at once, with a fresh call behind it.
+	 *
+	 * Its rows are still followed, which tells nobody and costs a lookup. An
+	 * answer that did not hear of them would be drawn as it was left, with a row
+	 * erased meanwhile in it, or those of a caller who has since signed out.
 	 *
 	 * Dropping the entry instead is the eager version, and it makes going back
 	 * a spinner for something the page had a moment ago. Keeping it is what
@@ -1652,8 +1659,6 @@ export class Queries<M = undefined, O = unknown> {
 	 * reason to believe it moved.
 	 */
 	private rest(v: Live): void {
-		v.off?.()
-		v.off = undefined
 		v.stop?.abort()
 		v.stop = undefined
 		this.still(v)
@@ -1674,7 +1679,6 @@ export class Queries<M = undefined, O = unknown> {
 		if (!v.idle) return
 
 		v.idle = false
-		this.resubscribe(v)
 		void this.run(v)
 	}
 }
