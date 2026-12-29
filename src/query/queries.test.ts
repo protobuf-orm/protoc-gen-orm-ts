@@ -186,15 +186,6 @@ describe('a write lands where everything is reading', () => {
 		expect(store.row(Item.typeName, made.id)).toBeUndefined()
 		expect(now().data?.items).toHaveLength(0)
 	})
-
-	it('reads the lists again for a row erased by another name, which only the server knows', async () => {
-		const made = added('saw', { serial: 's-1' })
-		const now = await drawn(list, { shelf: ref(shelf) })
-		await queries.call(ItemService.method.erase, { key: { case: 'serial', value: 's-1' } })
-		expect(store.row(Item.typeName, made.id)).toBeDefined()
-		await until(() => now().data?.items.length === 0)
-		expect(count('List')).toBe(2)
-	})
 })
 
 describe('forget is how somebody says the world moved', () => {

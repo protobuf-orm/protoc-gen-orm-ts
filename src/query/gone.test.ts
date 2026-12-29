@@ -75,7 +75,7 @@ async function page(desc: EntityDesc) {
 			erase: () => (calls.push('Erase'), (there = false), {}),
 		} as never),
 	)
-	const store = Store.open(entities, { name: 'gone', identity: 'me' })
+	const store = Store.open(entities.map((v) => (v.typeName === desc.typeName ? desc : v)), { name: 'gone', identity: 'me' })
 	const q = new Queries(store, over)
 	const method = (name: string) => desc.service!.method[name] as DescMethodUnary
 	const get = () => q.get(method('get'), { ref: erase } as never)
@@ -120,6 +120,14 @@ describe.each(entities.map((v) => [v.version === undefined ? 'no version' : 'a v
 		await p.q.send(p.erase, erase)
 		await p.q.flush()
 		expect(p.see()).toEqual(GONE)
+	})
+
+	it('erased by its key is read again where its declaration has no reference to read that by', async () => {
+		const { ref: _, ...bare } = desc
+		const p = await page(bare)
+		await p.q.call(p.erase, erase)
+		await until(() => p.see().list?.length === 0)
+		expect(p.calls.sort()).toEqual(['Erase', 'Get', 'List'])
 	})
 
 	it('said to be gone to the store is gone', async () => {
