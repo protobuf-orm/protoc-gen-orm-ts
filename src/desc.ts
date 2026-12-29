@@ -109,12 +109,21 @@ export interface EntityDesc {
 	readonly service?: DescService
 }
 
-/** Entities is every entity of one app, by full protobuf name; see [entityMap]. */
-export type Entities = ReadonlyMap<string, EntityDesc>
+/**
+ * Entities is every entity of one app, by full protobuf name; see [entityMap].
+ * `D` is their declaration, where a framework's says more than [EntityDesc].
+ */
+export type Entities<D extends EntityDesc = EntityDesc> = ReadonlyMap<string, D>
 
-/** entityMap is a list of declarations as what everything that follows an edge takes. */
-export function entityMap(entities: Iterable<EntityDesc>): Entities {
-	const by = new Map<string, EntityDesc>()
+/**
+ * entityMap is a list of declarations as what everything that follows an edge
+ * takes.
+ *
+ * A generated declaration is typed by what it says, and one with no version has
+ * no such property at all; as an [EntityDesc] besides, it can be asked.
+ */
+export function entityMap<D extends EntityDesc = EntityDesc>(entities: Iterable<D>): Entities<D & EntityDesc> {
+	const by = new Map<string, D>()
 	for (const v of entities) by.set(v.typeName, v)
 
 	return by

@@ -178,6 +178,7 @@ entities.g.ts + *_pb.ts ── @protobuf-orm/runtime ──> refs, patches, a lo
 | `@protobuf-orm/runtime` | The contract: the key of a row, its refs, its patches. Pure functions. |
 | `@protobuf-orm/runtime/store` | The store: one copy of each row, in memory, for one caller. |
 | `@protobuf-orm/runtime/store/idb` | The mirror of a store on IndexedDB. |
+| `@protobuf-orm/runtime/faults` | What a failed call means: when to try again, whether it was judged. `/query` has them too, with the engine. Needs `@connectrpc/connect`. |
 | `@protobuf-orm/runtime/query` | Reads that keep themselves up to date, and writes that wait for a network. Needs `@connectrpc/connect`. |
 | `@protobuf-orm/runtime/react` | The hooks. Needs `react`. |
 
@@ -194,6 +195,11 @@ npm install @connectrpc/connect react   # for `/query`, and for `/react`
 ```
 
 npm builds it as it installs. That needs neither Go nor buf.
+
+An app that has the package, or a framework over it, as a linked directory and not
+an install needs `resolve: { dedupe: ['react', 'react-dom', '@protobuf-orm/runtime'] }`
+in its Vite or Vitest config, or the hooks may meet a second `react` or a second copy
+of the package and not see the `Provider`.
 
 ### The contract
 
@@ -398,6 +404,11 @@ import { hooksOf, type App } from '@protobuf-orm/runtime/react'
 interface MyApp extends App<MyQueries> {}
 const { useApp, useCall, useWrites } = hooksOf<MyApp>()
 ```
+
+It may have a store of its own class too, over declarations that say more than
+`EntityDesc`: `class MyStore extends Store<MyMeta, MyDesc>`. `MyStore.open` then makes
+a `MyStore`, whose `entities` and `desc()` answer a `MyDesc`, and `useApp().store` is one
+with `App<MyQueries, MyStore>`.
 
 ### Development
 

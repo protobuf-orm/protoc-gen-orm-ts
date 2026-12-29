@@ -127,11 +127,33 @@ export interface Change {
 	readonly value?: Message | undefined
 }
 
+/** MetaOf is what a write kept in a store of this class remembers, and DescOf how its entities are declared. */
+type MetaOf<S> = S extends Store<infer M, any> ? M : never
+type DescOf<S> = S extends Store<any, infer D> ? D : never
+
+/**
+ * Fixed is `Yes` for a store of a class that says itself what its writes
+ * remember, and `No` for one that leaves it to whoever opens it, as [Store]
+ * does: the prototype of a generic class is typed with `any` for its parameters.
+ */
+type Fixed<S, Yes, No> = 0 extends 1 & MetaOf<S> ? No : Yes
+
 /**
  * Store is every entity of one app, for one caller. `M` is what a write kept
- * here remembers of its making; see [Queued.meta].
+ * here remembers of its making; see [Queued.meta]. `D` is how its entities are
+ * declared, which a framework may say more in than [EntityDesc] does.
+ *
+ * A framework may have a class of its own, with both fixed, and what it always
+ * opens a store with said in the constructor:
+ *
+ *   class MyStore extends Store<MyMeta, MyDesc> {
+ *     protected constructor(entities: readonly MyDesc[], opts: Opts<MyMeta>) {
+ *       super(entities, { ...opts, prefix: 'my' })
+ *     }
+ *   }
+ *   const store = MyStore.open(entities, { name, identity }) // a MyStore
  */
-export class Store<M = unknown> {
+export class Store<M = unknown, D extends EntityDesc = EntityDesc> {
 	/** `<app>:<identity>`, which is what the mirror and the lock on its writes are named by. */
 	readonly name: string
 
@@ -152,7 +174,7 @@ export class Store<M = unknown> {
 	readonly writes: Writes<M>
 
 	/** Every entity it was opened with, by full protobuf name. */
-	readonly entities: Entities
+	readonly entities: Entities<D>
 
 	private readonly rows = new Map<string, Map<string, Row>>()
 	private readonly listeners = new Map<Key, Set<() => void>>()
@@ -202,22 +224,38 @@ export class Store<M = unknown> {
 	/** How many times this forgot, so that a read of the mirror begun before one brings nothing back. */
 	private forgets = 0
 
-	private constructor(entities: Entities, opts: Opts<M>) {
+	/** For a class that extends this one. A store is opened with [Store.open]. */
+	protected constructor(entities: readonly D[], opts: Opts<M>) {
 		const disk = opts.disk
 		this.name = storeName(opts)
 		this.prefix = opts.prefix ?? PREFIX
 		this.identity = opts.identity
-		this.entities = entities
+		this.entities = entityMap(entities)
 		this.disk = disk
 		this.heard = disk === undefined ? undefined : new Map()
 		this.heardBlobs = disk === undefined ? undefined : new Set()
 		this.writes = new Writes(disk?.queue, () => this.touch(WRITES))
-		for (const typeName of entities.keys()) this.rows.set(typeName, new Map())
+		for (const typeName of this.entities.keys()) this.rows.set(typeName, new Map())
 	}
 
-	/** open answers with the store for `opts.identity`. */
-	static open<M = unknown>(entities: readonly EntityDesc[], opts: Opts<M>): Store<M> {
-		return new Store(entityMap(entities), opts)
+	/**
+	 * open answers with the store for `opts.identity`, of the class it is called
+	 * on. That of a class with parameters left open is typed as a [Store], over
+	 * the declarations it is given; see [entityMap] for why as an [EntityDesc]
+	 * besides.
+	 */
+	static open<S extends Store<any, any>>(
+		this: { readonly prototype: S } & Fixed<S, unknown, never>,
+		entities: readonly DescOf<S>[],
+		opts: Opts<MetaOf<S>>,
+	): S
+	static open<M = unknown, D extends EntityDesc = EntityDesc, S extends Store<any, any> = Store<any, any>>(
+		this: { readonly prototype: S } & Fixed<S, never, unknown>,
+		entities: readonly D[],
+		opts: Opts<M>,
+	): Store<M, D & EntityDesc>
+	static open(this: unknown, entities: readonly EntityDesc[], opts: Opts<any>): Store<any, any> {
+		return new (this as typeof Store)(entities, opts)
 	}
 
 	/**
@@ -445,7 +483,7 @@ export class Store<M = unknown> {
 	}
 
 	/** desc is the declaration for one entity. */
-	desc(typeName: string): EntityDesc {
+	desc(typeName: string): D {
 		const v = this.entities.get(typeName)
 		if (v === undefined) throw new Error(`store: this app has no ${typeName}`)
 
