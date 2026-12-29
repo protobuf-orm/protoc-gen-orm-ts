@@ -57,8 +57,10 @@ import {
 } from '@bufbuild/protobuf'
 import { Code, ConnectError, createClient, type CallOptions, type Transport } from '@connectrpc/connect'
 
-import type { EntityDesc } from '../desc.js'
-import { key } from '../key.js'
+import type { Entities, EntityDesc } from '../desc.js'
+import { fieldOf, isBytes, read } from '../field.js'
+import { key, keyOf as keyOfRow, type KeyValue } from '../key.js'
+import { keyIn, refOf } from '../ref.js'
 import { versioned, type Selected } from '../select.js'
 import type { Queued } from '../store/disk.js'
 import type { Key, Store } from '../store/store.js'
@@ -66,7 +68,7 @@ import type { CallContext } from './context.js'
 import { comesBack, errorOf, fateOf, refusalOf, retryAfter, unjudged, type Faults } from './faults.js'
 import type { LiveSource, LiveStream, RowChange, Signal } from './live.js'
 import { exclusive, mint, nameOf, queueOf, type Keepable, type WriteQueue } from './queue.js'
-import { itemsOf, keyOf, messageOf } from './shape.js'
+import { itemsOf, keyOf, made, messageOf, put } from './shape.js'
 
 /** MAX_WAIT is the longest a timer takes; one asked for more fires at once. */
 const MAX_WAIT = 2 ** 31 - 1
@@ -346,8 +348,11 @@ export class Queries<M = undefined, O = unknown> {
 	/** Which entities each method answers with a set of; see [Queries.setsOf]. */
 	private readonly sets = new Map<DescMethod, ReadonlySet<string>>()
 
-	/** Which message types are entities, by full name. */
-	private readonly entities: Map<string, EntityDesc>
+	/** Which message types are entities, by full name: the store's, since that is where their rows go. */
+	private readonly entities: Entities
+
+	/** The entity each service of the contract is about, by the service's full name; see [Queries.verb]. */
+	private readonly owners = new Map<string, EntityDesc>()
 
 	/** Every service a kept write may name, by full name; see [Queries.methodOf]. */
 	private readonly services = new Map<string, DescService>()
@@ -362,7 +367,7 @@ export class Queries<M = undefined, O = unknown> {
 	/** What [Queries.writes] last answered, and what it was answered from. */
 	private seen: { of: readonly Queued<M>[]; v: readonly Write<M>[] } | undefined
 
-	constructor(store: Store<M>, transport: Transport, entities: readonly EntityDesc[], opts: QueriesOpts<M, O> = {}) {
+	constructor(store: Store<M>, transport: Transport, opts: QueriesOpts<M, O> = {}) {
 		this.store = store
 		this.context = opts.context ?? { meta: () => undefined, headers: () => ({}) }
 		this.source = opts.live
@@ -370,9 +375,14 @@ export class Queries<M = undefined, O = unknown> {
 		this.queue = opts.queue ?? queueOf(store, opts.prefix ?? PREFIX)
 		this.keepable = opts.keepable
 		this.transport = transport
-		this.entities = new Map(entities.map((v) => [v.typeName, v]))
+		this.entities = store.entities
 
-		for (const v of entities) if (v.service !== undefined) this.services.set(v.service.typeName, v.service)
+		for (const v of this.entities.values()) {
+			if (v.service === undefined) continue
+
+			this.owners.set(v.service.typeName, v)
+			this.services.set(v.service.typeName, v.service)
+		}
 		for (const v of opts.services ?? []) this.services.set(v.typeName, v)
 	}
 
@@ -541,6 +551,10 @@ export class Queries<M = undefined, O = unknown> {
 	 * that names the version it read is refused the second time, which is right
 	 * about the row and wrong about the write; and an app's own RPC is the same
 	 * write twice when its request carries an identifier the server knows it by.
+	 *
+	 * A key somebody chose, a word or a number, may be another row's. There the
+	 * row has to say what the write said, as far as it can be told, or the
+	 * refusal stands.
 	 *
 	 * So the server has to keep the identifier a request names. One that
 	 * replaces it makes a second row of the second `Add`, and the answer this
@@ -816,10 +830,10 @@ export class Queries<M = undefined, O = unknown> {
 
 		const gone = this.erased(method, req)
 		if (gone !== undefined) {
-			// The identifier is there only when the row was named by one. A ref
-			// by slug says which row to the server and not to this, and the
+			// The key is there only when the row was named by it. A ref by a
+			// unique field says which row to the server and not to this, and the
 			// re-read after is what takes it off the screen.
-			if (gone.id !== undefined) this.store.apply(gone.typeName, [{ key: gone.id }])
+			if (gone.key !== undefined) this.store.apply(gone.typeName, [{ key: gone.key }])
 			touched.add(gone.typeName)
 		}
 
@@ -963,18 +977,25 @@ export class Queries<M = undefined, O = unknown> {
 	 * undefined when it was not, and null when that could not be asked.
 	 *
 	 * `AlreadyExists` is the one refusal that can mean "this already
-	 * happened", and it can as well mean a slug somebody else holds. So the row
-	 * is read by the identifier this side minted: there, it is the answer the
-	 * first send never got; not there, the refusal was about something else and
-	 * stands.
+	 * happened", and it can as well mean a unique field somebody else's row
+	 * holds. So the row is read by the key the request gave it: there, it is the
+	 * answer the first send never got; not there, the refusal was about something
+	 * else and stands.
+	 *
+	 * A key of bytes is one this side minted, and nobody else's row has it. A
+	 * word or a number is one somebody chose, and somebody else may have chosen
+	 * it too: a row under such a key is this write's only if it says what the
+	 * write said; see [made]. Taken for it otherwise, a write that never happened
+	 * would be let go without a word.
 	 *
 	 * An `AddMany` is every row it names or none of them, so it happened only
 	 * if each of its rows is there -- each read as its `Add` would be, and one
 	 * that names none, or is not there, is a refusal that stands.
 	 */
 	private async already(method: DescMethod, req: Message, headers: Record<string, string>): Promise<Message | undefined | null> {
-		if (method.name === 'AddMany') {
-			const add = method.parent.methods.find((m) => m.name === 'Add' && m.methodKind === 'unary')
+		const many = this.verb(method, 'AddMany')
+		if (many !== undefined) {
+			const add = verbOf(many, 'Add')
 			const items = itemsOf(method, req)?.items
 			if (add === undefined || items === undefined || items.length === 0) return undefined
 
@@ -988,18 +1009,19 @@ export class Queries<M = undefined, O = unknown> {
 
 			return create(method.output, { items: rows } as never) as Message
 		}
-		if (method.name !== 'Add') return undefined
+		const desc = this.verb(method, 'Add')
+		if (desc === undefined) return undefined
 
-		const id = (req as unknown as { id?: unknown }).id
-		if (!(id instanceof Uint8Array) || id.length === 0) return undefined
-
-		const get = method.parent.methods.find((m) => m.name === 'Get' && m.methodKind === 'unary')
-		if (get === undefined) return undefined
+		const f = method.input.fields.find((v) => v.localName === desc.key)
+		const id = f === undefined ? '' : key(read(req, f) as KeyValue | undefined)
+		const get = verbOf(desc, 'Get')
+		if (id === '' || get === undefined || desc.ref === undefined) return undefined
 
 		try {
-			const ref = create(get.input, { ref: { key: { case: 'id', value: id } } } as never) as Message
+			const row = (await this.invoke(get, create(get.input, { ref: refOf(desc, id) } as never) as Message, headers)) as Message
+			if (isBytes(fieldOf(desc, desc.key))) return row
 
-			return (await this.invoke(get, ref, headers)) as Message
+			return made(desc, method.input, req, row, this.entities) ? row : undefined
 		} catch (err) {
 			if (!this.faults.unjudged(err)) return undefined
 
@@ -1127,10 +1149,9 @@ export class Queries<M = undefined, O = unknown> {
 	 * and it is the only one that means anything -- a page shows a list in the
 	 * order a `List` answered, sorted by a key the server has an index for.
 	 *
-	 * A select is about the entity it is named for, `<Entity>Select`, which is
-	 * how the generator writes it and how [versioned] reads it. A row of any
-	 * other entity in the reply is written as everything: a select says
-	 * nothing of it.
+	 * Which entity a select is about is the declaration's to say
+	 * ([EntityDesc.select]). A row of any other entity in the reply is written as
+	 * everything: a select says nothing of it.
 	 */
 	private absorb(desc: DescMessage, v: Message, asked: Selected | undefined): { typeName: string; id: string }[] {
 		const refs: { typeName: string; id: string }[] = []
@@ -1138,9 +1159,9 @@ export class Queries<M = undefined, O = unknown> {
 		const walk = (d: DescMessage, m: Message): void => {
 			const entity = this.entities.get(d.typeName)
 			if (entity !== undefined) {
-				const id = key((m as unknown as { id?: Uint8Array }).id)
-				if (id !== '') {
-					const of = asked?.schema.typeName === `${d.typeName}Select` ? asked : undefined
+				const id = keyOfRow(entity, m)
+				if (id !== undefined) {
+					const of = asked !== undefined && asked.schema.typeName === entity.select?.typeName ? asked : undefined
 					this.store.answer(d.typeName, of, m)
 					refs.push({ typeName: d.typeName, id })
 				}
@@ -1152,8 +1173,8 @@ export class Queries<M = undefined, O = unknown> {
 				const at = messageOf(f)
 				if (at === undefined) continue
 
-				const got = (m as unknown as Record<string, unknown>)[f.localName]
-				if (got === undefined || got === null) continue
+				const got = read(m, f)
+				if (got === undefined) continue
 
 				if (f.fieldKind === 'list') {
 					for (const w of got as Message[]) walk(at, w)
@@ -1180,37 +1201,37 @@ export class Queries<M = undefined, O = unknown> {
 		if (v.cache !== undefined && v.cache.rev === v.entry.rev) return v.cache.data
 
 		const rebuild = (d: DescMessage, m: Message): Message | undefined => {
-			if (this.entities.has(d.typeName)) {
-				const id = key((m as unknown as { id?: Uint8Array }).id)
+			const entity = this.entities.get(d.typeName)
+			if (entity !== undefined) {
+				const id = keyOfRow(entity, m)
+				if (id === undefined) return m
 
 				// The store's copy when there is one, and what arrived when
 				// there is not: a neighbour that came back as a reference was
 				// never written, and dropping it would lose which row it names.
 				// Undefined only when the row is gone.
 				const row = this.store.row(d.typeName, id)
-				if (row === undefined) return this.store.desc(d.typeName).version === undefined ? m : undefined
+				if (row === undefined) return entity.version === undefined ? m : undefined
 
 				return this.store.message(d.typeName, row)
 			}
 
-			const init: Record<string, unknown> = { ...(m as unknown as Record<string, unknown>) }
+			const out = { ...m }
 			for (const f of d.fields) {
 				const at = messageOf(f)
 				if (at === undefined) continue
 
-				const got = init[f.localName]
-				if (got === undefined || got === null) continue
+				const got = read(m, f)
+				if (got === undefined) continue
 
 				if (f.fieldKind === 'list') {
-					init[f.localName] = (got as Message[])
-						.map((w) => rebuild(at, w))
-						.filter((w): w is Message => w !== undefined)
+					put(out, f, (got as Message[]).map((w) => rebuild(at, w)).filter((w): w is Message => w !== undefined))
 				} else {
-					init[f.localName] = rebuild(at, got as Message)
+					put(out, f, rebuild(at, got as Message))
 				}
 			}
 
-			return create(d, init as never)
+			return create(d, out as never)
 		}
 
 		const data = rebuild(v.method.output, v.res)
@@ -1560,8 +1581,8 @@ export class Queries<M = undefined, O = unknown> {
 	 * setsOf is the entities a method answers with a **set** of.
 	 *
 	 * Read off the output descriptor, so it is a property of the method and is
-	 * worked out once: `RobotListResponse` carries `repeated Robot items`, and
-	 * a `Get` answering with one `Robot` carries no set at all.
+	 * worked out once: a list's answer carries `repeated Item items`, and
+	 * a `Get` answering with one `Item` carries no set at all.
 	 */
 	private setsOf(method: DescMethod): ReadonlySet<string> {
 		let got = this.sets.get(method)
@@ -1597,33 +1618,29 @@ export class Queries<M = undefined, O = unknown> {
 	}
 
 	/**
-	 * erased is the row a removal names, and what entity it is of.
+	 * erased is the row a removal names, by the text of its key, and what entity
+	 * it is of.
 	 *
-	 * By name: the contract has an `Erase` on every entity service, taking that
-	 * entity's ref and answering with whether this call erased -- naming no row.
-	 *
-	 * The entity is read from a sibling -- `Add` and `Get` answer with it -- so
-	 * that a removal whose ref this cannot resolve still says *which* lists
-	 * moved.
+	 * The contract's `Erase` takes the entity's ref and answers with whether this
+	 * call erased -- naming no row. The entity is the one whose service it is on,
+	 * so a removal whose ref this cannot resolve still says *which* lists moved.
 	 */
-	private erased(method: DescMethod, input: Message): { typeName: string; id?: Uint8Array } | undefined {
-		if (method.name !== 'Erase') return undefined
+	private erased(method: DescMethod, input: Message): { typeName: string; key: string | undefined } | undefined {
+		const desc = this.verb(method, 'Erase')
 
-		let typeName: string | undefined
-		for (const m of method.parent.methods) {
-			if (!this.entities.has(m.output.typeName)) continue
+		return desc === undefined ? undefined : { typeName: desc.typeName, key: keyIn(desc, input) }
+	}
 
-			typeName = m.output.typeName
-			break
-		}
-		if (typeName === undefined) return undefined
-
-		// `oneof key { bytes id = 1; ... }` -- by identifier or by slug, and
-		// only the first names a row this store holds.
-		const ref = input as unknown as { key?: { case?: string; value?: unknown } }
-		const id = ref.key?.case === 'id' ? ref.key.value : undefined
-
-		return id instanceof Uint8Array ? { typeName, id } : { typeName }
+	/**
+	 * verb is the entity whose verb of this name a method is, and undefined for
+	 * any other method.
+	 *
+	 * The verbs are the contract's, and are its own only on the service an entity
+	 * declares. A method called `Erase` on a service of the app's is the app's,
+	 * and what it takes and does is not known here.
+	 */
+	private verb(method: DescMethod, name: string): EntityDesc | undefined {
+		return method.name === name ? this.owners.get(method.parent.typeName) : undefined
 	}
 
 	/**
@@ -1666,4 +1683,9 @@ export class Queries<M = undefined, O = unknown> {
 		this.resubscribe(v)
 		void this.run(v)
 	}
+}
+
+/** verbOf is an entity's own verb of this name, if its contract has it. */
+function verbOf(desc: EntityDesc, name: string): DescMethod | undefined {
+	return desc.service?.methods.find((m) => m.name === name && m.methodKind === 'unary')
 }
