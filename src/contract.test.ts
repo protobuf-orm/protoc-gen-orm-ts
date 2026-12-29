@@ -1,7 +1,7 @@
 /** The contract's helpers, over a real contract's descriptors. */
 
-import { clone, create, equals, type DescMessage, type Message } from '@bufbuild/protobuf'
-import { timestampFromDate } from '@bufbuild/protobuf/wkt'
+import { clone, create, createFileRegistry, equals, type DescMessage, type Message } from '@bufbuild/protobuf'
+import { FileDescriptorProtoSchema, timestampFromDate } from '@bufbuild/protobuf/wkt'
 import { describe, expect, it } from 'vitest'
 
 import { Badge, entities, Holder, Item, Locker, Shelf, Shift, Ticket, Trace } from './fixture/gen/entities.g.js'
@@ -32,7 +32,7 @@ import {
 	type ItemRef,
 } from './fixture/gen/fixture/fixture_svc.g_pb.js'
 import { newId } from './fixture/id.js'
-import { entityMap, key, keyOf, keyValue, patchOf, picks, refOf, refsOf, uuid, versioned, type EntityDesc } from './index.js'
+import { entityMap, key, keyOf, keyValue, patchOf, picks, refOf, refsOf, uuid, versioned, type EntityDesc, type KeyValue } from './index.js'
 
 const all = entityMap(entities)
 const at = timestampFromDate(new Date('2026-01-01T00:00:00Z'))
@@ -152,6 +152,56 @@ describe('whether a reference names a row', () => {
 		// The message has the shelf in it, and the row its key alone.
 		expect(picks(Item, ref, v, all)).toBe(true)
 		expect(picks(Item, ref, { id: key(id), name: 'saw', shelf: key(shelf.id) }, all)).toBe(false)
+
+		// Whoever has the neighbours can say who that is.
+		const row = { id: key(id), name: 'saw', shelf: key(shelf.id) }
+		const near = (name: string) => (to: string, at: KeyValue) =>
+			to === Shelf.typeName && key(at) === key(shelf.id) ? { id: key(shelf.id), name } : undefined
+		expect(picks(Item, ref, row, all, near('tools'))).toBe(true)
+		expect(picks(Item, ref, row, all, near('attic'))).toBe(false)
+		expect(picks(Item, ref, row, all, () => undefined)).toBe(false)
+	})
+
+	it('is asked of the neighbours of a neighbour too', () => {
+		// A desk is unique in its room by name, and a room in its house.
+		const text = { type: 9, label: 1 } as const
+		const to = (name: string) => ({ type: 11, typeName: `.t.${name}`, label: 1 }) as const
+		const entity = (name: string, up: string) => [
+			{ name, field: [{ name: 'id', number: 1, ...text }, { name: 'name', number: 2, ...text }, { name: 'up', number: 3, ...to(up) }] },
+			{
+				name: `${name}Ref`,
+				field: [{ name: 'id', number: 1, ...text, oneofIndex: 0 }, { name: 'by_name', number: 2, ...to(`${name}RefByName`), oneofIndex: 0 }],
+				oneofDecl: [{ name: 'key' }],
+			},
+			{ name: `${name}RefByName`, field: [{ name: 'name', number: 2, ...text }, { name: 'up', number: 3, ...to(`${up}Ref`) }] },
+		]
+		const registry = createFileRegistry(
+			create(FileDescriptorProtoSchema, {
+				name: 't.proto',
+				package: 't',
+				syntax: 'proto3',
+				messageType: [...entity('Desk', 'Room'), ...entity('Room', 'House'), ...entity('House', 'House')],
+			}),
+			() => undefined,
+		)
+		const declared = (name: string, up: string): EntityDesc => ({
+			typeName: `t.${name}`,
+			schema: registry.getMessage(`t.${name}`)!,
+			key: 'id',
+			refs: [{ field: 'up', to: `t.${up}` }],
+			ref: registry.getMessage(`t.${name}Ref`)!,
+		})
+		const those = entityMap([declared('Desk', 'Room'), declared('Room', 'House'), declared('House', 'House')])
+		const desk = those.get('t.Desk')!
+		const by = (name: string, up: unknown) => ({ key: { case: 'byName', value: { name, up } } })
+		const ref = create(desk.ref!, by('d', by('r', { key: { case: 'id', value: 'h' } })) as never)
+		const held = new Map([['t.Room/1', { id: '1', name: 'r', up: '2' }], ['t.House/2', { id: '2', name: 'hh', up: '2' }]])
+		const near = (typeName: string, at: KeyValue) => held.get(`${typeName}/${key(at)}`)
+		const row = { id: '0', name: 'd', up: '1' }
+		expect(picks(desk, ref, row, those, near)).toBe(false)
+
+		const far = create(desk.ref!, by('d', by('r', by('hh', { key: { case: 'id', value: '2' } }))) as never)
+		expect(picks(desk, far, row, those, near)).toBe(true)
 	})
 })
 
