@@ -224,6 +224,40 @@ describe('forget is how somebody says the world moved', () => {
 	})
 })
 
+describe('two reads of one query on their way at once', () => {
+	it('end with what the later one was answered, whichever comes back first', async () => {
+		const input = { shelf: ref(shelf) }
+		const now = await drawn(list, input)
+
+		// The first is held on its way back, with what was true when it was made.
+		let open = (): void => {}
+		const first = new Promise<void>((ok) => (open = ok))
+		const { direct } = server
+		let held = false
+		;(server as { direct: typeof direct }).direct = {
+			...direct,
+			async unary(...args) {
+				const res = await direct.unary(...args)
+				if (held) return res
+				held = true
+				await first
+
+				return res
+			},
+		}
+		queries.forget()
+		await until(() => held)
+		added('saw')
+		queries.forget()
+		await until(() => now().data?.items.length === 1)
+
+		open()
+		await tick(20)
+		expect(count('List')).toBe(3)
+		expect(now().data?.items).toHaveLength(1)
+	})
+})
+
 describe('a query is watched where the live source has a stream for it', () => {
 	const asked: string[] = []
 	const counting: LiveSource = {

@@ -388,6 +388,26 @@ describe('when a stream is opened again', () => {
 		expect(now().live).toBe(true)
 	})
 
+	it('is not opened again by a read made for another reason, after a refusal', async () => {
+		for (const [code, forgotten] of [[Code.PermissionDenied, 2], [Code.Unimplemented, 1]] as const) {
+			q.close()
+			q = opened(scripted, live)
+			at = { list: [], watch: [] }
+			watches = [new ConnectError('no', code), 'open']
+			await draw()
+			await q.call(ItemService.method.patch, { ref: { key: { case: 'id', value: id } }, name: 'saw' })
+			await pass(0)
+			expect(at.list).toHaveLength(2)
+			expect(at.watch).toHaveLength(1)
+
+			// Somebody saying the world moved is a reason to ask one that was
+			// refused, and none to ask a server that publishes nothing.
+			q.forget()
+			await pass(0)
+			expect(at.watch).toHaveLength(forgotten)
+		}
+	})
+
 	it('is not opened again where nothing is published, and that is not a loss', async () => {
 		watches = [new ConnectError('no', Code.Unimplemented)]
 		await draw()

@@ -309,12 +309,14 @@ describe('a write the server refuses', () => {
 		const { queries } = await opened()
 		const id = newId()
 		server.way.offline = true
-		await queries.send(ShelfService.method.add, { id: newId(), name: 'tools' })
+		for (let i = 0; i < 5; i++) await queries.send(ShelfService.method.add, { id: newId(), name: 'tools' })
 		await queries.send(ItemService.method.add, { id, shelf, name: 'saw' })
+		await queries.flush()
 
+		// All of them in one go.
 		server.way.offline = false
 		await queries.flush()
-		expect(states(queries)).toEqual(['refused'])
+		expect(states(queries)).toEqual(Array.from({ length: 5 }, () => 'refused'))
 		expect(held(id)).toBeDefined()
 	})
 
@@ -351,6 +353,31 @@ describe('a write the server has no room for yet', () => {
 		expect(Date.now() - from).toBeGreaterThanOrEqual(290)
 		expect(server.way.calls).toEqual(['Add', 'Add', 'Add'])
 		for (const id of ids) expect(held(id)).toBeDefined()
+	})
+
+	it('goes by itself after the wait, though nobody asks in between', async () => {
+		vi.useFakeTimers()
+		try {
+			const queries = new Queries(Store.open(entities, { name: 'held', identity: 'me' }), server.transport)
+			server.way.offline = true
+			await queries.send(ItemService.method.add, { id: newId(), shelf, name: 'saw' })
+			await queries.flush()
+
+			server.way.offline = false
+			server.way.refusals = [exhausted(300), exhausted(300)]
+			await queries.flush()
+			await vi.advanceTimersByTimeAsync(299)
+			expect(server.way.calls).toEqual(['Add'])
+			await vi.advanceTimersByTimeAsync(1)
+			expect(server.way.calls).toEqual(['Add', 'Add'])
+
+			// Told to wait again, and let go: nothing is left to go off.
+			expect(vi.getTimerCount()).toBe(1)
+			queries.close()
+			expect(vi.getTimerCount()).toBe(0)
+		} finally {
+			vi.useRealTimers()
+		}
 	})
 
 	/** twoTabs is two pages on one store with a shelf waiting, and an item that names it behind it. */
