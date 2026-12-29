@@ -514,12 +514,12 @@ export class Queries<M = unknown, O = unknown> {
 		opts?: CallOpts & O,
 	): Promise<MessageShape<R>> {
 		// Before anything is asked of the context, whose caller this no longer is.
-		if (this.closed || this.store.writes.closed) throw new ConnectError('query: this operator is done', Code.Canceled)
+		if (this.closed || this.store.writes.closed) throw new ConnectError('query: this caller is done', Code.Canceled)
 		const meta = this.context.meta(opts)
 		const req = create(method.input, input) as Message
 		const res = (await this.invoke(method as DescMethod, req, this.context.headers({ kind: 'write', meta }), opts?.transport)) as Message
 
-		if (this.closed || this.store.writes.closed) throw new ConnectError('query: this operator is done', Code.Canceled)
+		if (this.closed || this.store.writes.closed) throw new ConnectError('query: this caller is done', Code.Canceled)
 		const touched = this.landed(method as DescMethod, req, res)
 		if (opts?.revalidate !== false) this.revalidate(touched)
 		this.answered()
@@ -587,7 +587,7 @@ export class Queries<M = unknown, O = unknown> {
 		input: MessageInitShape<I>,
 		opts?: O,
 	): Promise<Write<M>> {
-		if (this.closed || this.store.writes.closed) throw new Error('query: this operator is done')
+		if (this.closed || this.store.writes.closed) throw new Error('query: this caller is done')
 		const meta = this.context.meta(opts)
 		const req = create(method.input, input)
 		this.keepable?.(method as DescMethod, req)

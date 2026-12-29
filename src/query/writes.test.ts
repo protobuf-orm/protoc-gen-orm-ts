@@ -612,7 +612,7 @@ describe('what a kept write remembers', () => {
 describe('a queue several callers share', () => {
 	it('is sent whole, shown to each their own, and lands for its own', async () => {
 		type Who = { who: string }
-		const o = { name: 'shared', identity: 'device' }
+		const o = { name: 'shared', identity: 'everyone' }
 		const disk = await openQueue<Who>(o)
 		const told = new Set<() => void>()
 		const writes = new Writes<Who>(disk, () => told.forEach((cb) => cb()))
