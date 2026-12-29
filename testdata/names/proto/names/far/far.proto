@@ -1,0 +1,27 @@
+edition = "2023";
+
+package names.far;
+
+import "orm.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "example.com/names/far";
+
+// Named as what is imported for names.User, and of another package, where that
+// is allowed.
+
+message UserService {
+  string id = 1 [(orm.field) = {key: true}];
+
+  option (orm.message) = {
+    rpc: {}
+  };
+}
+
+message UserRefSchema {
+  string id = 1 [(orm.field) = {key: true}];
+
+  option (orm.message) = {
+    rpc: {}
+  };
+}

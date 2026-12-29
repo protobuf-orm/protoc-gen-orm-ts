@@ -1,0 +1,21 @@
+edition = "2023";
+
+package directory.v1;
+
+import "orm.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "example.com/directory/v1;directoryv1";
+
+message Maker {
+  bytes ident = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+  }];
+
+  string name = 2;
+
+  option (orm.message) = {
+    rpc: {get: {}}
+  };
+}
