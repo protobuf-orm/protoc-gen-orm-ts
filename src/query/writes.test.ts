@@ -531,6 +531,26 @@ describe('a caller who is done', () => {
 		expect(other.queries.writes()).toHaveLength(1)
 	})
 
+	it('has nobody asked whether a write of theirs landed', async () => {
+		const { store, queries } = await opened()
+		const id = newId()
+		server.put(Item, { id, shelf: { id: shelf.key.value }, name: 'saw' })
+		const { unary } = server.transport
+		server.transport.unary = async (...args) => {
+			try {
+				return await unary(...args)
+			} finally {
+				// Gone while the refusal, `AlreadyExists`, is on its way.
+				void store.forget()
+			}
+		}
+
+		await queries.send(ItemService.method.add, { id, shelf, name: 'saw' })
+		await until(() => server.way.calls.length > 0)
+		await tick(30)
+		expect(server.way.calls).toEqual(['Add'])
+	})
+
 	it('is not one whose credential ended, whose write waits for the next', async () => {
 		const { queries } = await opened()
 		const who = new ConnectError('who', Code.Unauthenticated)
@@ -622,6 +642,23 @@ describe('a queue several callers share', () => {
 		expect(held(a)).toBeDefined()
 		expect(bob.store.row(Item.typeName, b)).toBeDefined()
 		expect(bob.store.row(Item.typeName, a), 'an answer of somebody else\'s').toBeUndefined()
+
+		// It is there for longer than one caller's store: what waits in it still
+		// goes, and is still asked about when its answer was lost.
+		server.way.offline = true
+		const c = newId()
+		await ann.queries.send(ItemService.method.add, { id: c, shelf, name: 'c' })
+		await tick(5)
+		void ann.store.forget()
+		server.way.offline = false
+		server.way.lose = true
+		await ann.queries.flush()
+		server.way.calls = []
+		await ann.queries.flush()
+		expect(server.way.calls).toEqual(['Add', 'Get'])
+		expect(writes.all()).toEqual([])
+		expect(held(c)).toBeDefined()
+		expect(ann.store.all(Item.typeName)).toEqual([])
 		disk.close()
 	})
 })

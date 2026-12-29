@@ -440,6 +440,86 @@ describe('a caller who is done', () => {
 		expect(now().data?.items).toEqual([])
 	})
 
+	it('makes no call: a write is refused before it is sent, and so is a read', async () => {
+		const said: string[] = []
+		const context: CallContext<string, { why: string }> = {
+			meta: (o) => (said.push('meta'), o?.why),
+			headers: (v) => (said.push(v.kind), {}),
+		}
+		const q = new Queries(store as Store<string>, server.transport, { context, live: server.live })
+		void store.forget()
+
+		const add = { shelf: ref(shelf), name: 'late' }
+		const done = { code: Code.Canceled }
+		await expect(q.call(ItemService.method.add, add, { why: 'w' })).rejects.toMatchObject(done)
+		await expect(q.call(ItemService.method.add, add, { why: 'w', transport: server.transport })).rejects.toMatchObject(done)
+		await expect(q.send(ItemService.method.add, add)).rejects.toThrow(/done/)
+
+		const now = () => q.get(list, { shelf: ref(shelf) })
+		q.subscribe(now().key, () => {}, { every: 5 })
+		await until(() => now().state === 'error')
+		expect(now()).toMatchObject({ error: done, data: undefined })
+		q.forget()
+		await q.flush()
+		await tick(30)
+
+		expect(said).toEqual([])
+		expect(server.way.calls).toEqual([])
+		expect(server.all(Item)).toEqual([])
+		q.close()
+	})
+
+	it('has a call that was on its way refused when it is answered, and nothing kept of it', async () => {
+		const got = queries.call(ItemService.method.add, { shelf: ref(shelf), name: 'saw' })
+		void store.forget()
+		await expect(got).rejects.toMatchObject({ code: Code.Canceled })
+		expect(server.all(Item)).toHaveLength(1)
+		expect(store.all(Item.typeName)).toEqual([])
+	})
+
+	it('reads nothing again on a timer', async () => {
+		const now = () => queries.get(list, { shelf: ref(shelf) }, { watch: false })
+		queries.subscribe(now().key, () => {}, { every: 10 })
+		await until(() => count('List') > 2)
+		void store.forget()
+		const n = count('List')
+		await tick(60)
+		expect(count('List')).toBe(n)
+	})
+
+	it('has no stream opened, whether for the first time or again', async () => {
+		let opened = 0
+		let end = (): void => {}
+		const live: LiveSource = {
+			source: () => ({
+				async *open({ onOpen }) {
+					opened++
+					onOpen()
+					await new Promise<void>((ok) => (end = ok))
+				},
+			}),
+		}
+		const q = new Queries(store, server.transport, { live })
+		const now = () => q.get(list, { shelf: ref(shelf) })
+		q.subscribe(now().key, () => {})
+		await until(() => opened === 1)
+		void store.forget()
+		end()
+		await tick(700)
+		expect([opened, count('List')]).toEqual([1, 1])
+		q.close()
+
+		// Signed out by whoever was told of the answer, before its stream opens.
+		const next = Store.open(entities, { name: 'q', identity: 'next' })
+		const p = new Queries(next, server.transport, { live })
+		const at = () => p.get(list, { shelf: ref(shelf) })
+		p.subscribe(at().key, () => void (at().state === 'ok' && !next.writes.closed && next.forget()))
+		await until(() => next.writes.closed)
+		await tick(20)
+		expect(opened).toBe(1)
+		p.close()
+	})
+
 	it('is refused what closed queries are asked', async () => {
 		queries.close()
 		expect(() => queries.get(list, {})).toThrow(/closed/)

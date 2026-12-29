@@ -500,6 +500,10 @@ export class Queries<M = unknown, O = unknown> {
 	 * read again; see [Queries.erased]. Anything else that removes -- an app's
 	 * own `Deactivate` -- says so with `store.apply`.
 	 *
+	 * Refused `Canceled` once the caller is done, with [Store.forget] or
+	 * [Queries.close], and then nothing is sent. A call that was on its way by
+	 * then is refused as well, and may have been made.
+	 *
 	 * What `opts` says of the write goes on its own call. The reads this layer
 	 * makes after it -- the lists read again -- say nothing of it: they are not
 	 * the write.
@@ -509,6 +513,8 @@ export class Queries<M = unknown, O = unknown> {
 		input: MessageInitShape<I>,
 		opts?: CallOpts & O,
 	): Promise<MessageShape<R>> {
+		// Before anything is asked of the context, whose caller this no longer is.
+		if (this.closed || this.store.writes.closed) throw new ConnectError('query: this operator is done', Code.Canceled)
 		const meta = this.context.meta(opts)
 		const req = create(method.input, input) as Message
 		const res = (await this.invoke(method as DescMethod, req, this.context.headers({ kind: 'write', meta }), opts?.transport)) as Message
@@ -974,7 +980,7 @@ export class Queries<M = unknown, O = unknown> {
 		w: Queued<M>,
 	): Promise<Message | ConnectError | undefined> {
 		try {
-			return (await this.invoke(method, req, headers)) as Message
+			return (await this.invoke(method, req, headers, undefined, this.queue.writes)) as Message
 		} catch (err) {
 			if (this.faults.unjudged(err)) {
 				await this.hold(err)
@@ -1037,7 +1043,7 @@ export class Queries<M = unknown, O = unknown> {
 		if (id === '' || get === undefined || desc.ref === undefined) return undefined
 
 		try {
-			const row = (await this.invoke(get, create(get.input, { ref: refOf(desc, id) } as never) as Message, headers)) as Message
+			const row = (await this.invoke(get, create(get.input, { ref: refOf(desc, id) } as never) as Message, headers, undefined, this.queue.writes)) as Message
 			if (isBytes(fieldOf(desc, desc.key))) return row
 
 			return made(desc, method.input, req, row, this.entities) ? row : undefined
@@ -1131,8 +1137,23 @@ export class Queries<M = unknown, O = unknown> {
 		return this.context.owns?.(write.meta) ?? true
 	}
 
-	private async invoke(method: DescMethod, input: Message, headers = this.context.headers({ kind: 'read' }), over?: Transport): Promise<unknown> {
+	/**
+	 * invoke is where every call but a stream goes out, and where none does once
+	 * its caller is done.
+	 *
+	 * `of` is what says so: the store, or for a kept write the queue it was kept
+	 * in, which may be there for longer than the store of any one caller.
+	 */
+	private async invoke(
+		method: DescMethod,
+		input: Message,
+		headers?: Record<string, string>,
+		over?: Transport,
+		of: { readonly closed: boolean } = this.store.writes,
+	): Promise<unknown> {
 		if (this.closed) throw new ConnectError('query: these queries are closed', Code.Canceled)
+		if (of.closed) throw new ConnectError('query: this caller is done', Code.Canceled)
+		headers ??= this.context.headers({ kind: 'read' })
 		let client = over === undefined ? this.clients.get(method.parent) : createClient(method.parent, over) as unknown as Record<string, unknown>
 		if (client === undefined) {
 			client = createClient(method.parent, this.transport) as unknown as Record<string, unknown>
@@ -1361,6 +1382,9 @@ export class Queries<M = unknown, O = unknown> {
 		// At rest there is nobody to keep it current for: the last listener left
 		// while the read was on its way.
 		if (v.stop !== undefined || v.idle) return
+
+		// Whoever was told of the answer may have been the one to sign out.
+		if (this.closed || this.store.writes.closed) return
 
 		// It lost its stream a moment ago and asks again when its wait is over,
 		// which a read made in between for another reason does not shorten.
